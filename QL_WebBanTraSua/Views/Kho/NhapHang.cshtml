@@ -4,6 +4,7 @@
     Layout = "~/Views/Shared/_LayoutKho.cshtml";
     var ds = ViewBag.DsNguyenLieu as List<ingredient> ?? new List<ingredient>();
     long chonId = (ViewBag.ChonId as long?) ?? 0;
+    int soDong = 8;
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -37,23 +38,37 @@
             </div>
 
             <div class="card-custom">
-                <div class="card-header fw-bold d-flex justify-content-between align-items-center">
-                    <span>📦 Các Mặt Hàng Nhập</span>
-                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="themDong(0)">➕ Thêm dòng</button>
-                </div>
+                <div class="card-header fw-bold">📦 Các Mặt Hàng Nhập <span class="text-muted small fw-normal">(tối đa @soDong dòng mỗi phiếu)</span></div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
                         <table class="table align-middle mb-0">
                             <thead>
                                 <tr>
+                                    <th style="width: 50px;">STT</th>
                                     <th>Nguyên liệu</th>
-                                    <th style="width: 140px;">Số lượng</th>
-                                    <th style="width: 160px;">Đơn giá (đ)</th>
-                                    <th style="width: 150px;" class="text-end">Thành tiền</th>
-                                    <th style="width: 50px;"></th>
+                                    <th style="width: 150px;">Số lượng</th>
+                                    <th style="width: 170px;">Đơn giá (đ / đơn vị)</th>
                                 </tr>
                             </thead>
-                            <tbody id="dongNhap"></tbody>
+                            <tbody>
+                                @for (int r = 0; r < soDong; r++)
+                                {
+                                    <tr>
+                                        <td class="text-muted fw-bold">@(r + 1)</td>
+                                        <td>
+                                            <select name="ingredient_id" class="form-select">
+                                                <option value="0">-- Chọn nguyên liệu --</option>
+                                                @foreach (var i in ds)
+                                                {
+                                                    <option value="@i.id" @(r == 0 && i.id == chonId ? "selected" : "")>@i.name (@i.unit)</option>
+                                                }
+                                            </select>
+                                        </td>
+                                        <td><input type="number" name="quantity" class="form-control" value="0" min="0" step="any" /></td>
+                                        <td><input type="number" name="unit_cost" class="form-control" value="0" min="0" step="any" /></td>
+                                    </tr>
+                                }
+                            </tbody>
                         </table>
                     </div>
                 </div>
@@ -62,9 +77,8 @@
 
         <div class="col-lg-4">
             <div class="stat-card green">
-                <div class="stat-label">💰 Tổng Giá Trị Phiếu Nhập</div>
-                <div class="stat-number" id="tongTien">0 đ</div>
-                <div class="small mt-2 opacity-75"><span id="soMatHang">0</span> mặt hàng trong phiếu</div>
+                <div class="stat-label">💰 Thành Tiền</div>
+                <div class="small mt-2">Tổng giá trị phiếu = số lượng × đơn giá của từng dòng. Hệ thống tính và báo lại sau khi bạn lưu phiếu.</div>
             </div>
             <div class="card-custom">
                 <div class="card-body">
@@ -83,53 +97,3 @@
         </div>
     </div>
 </form>
-
-<script>
-    var chonId = @chonId;
-    var nguyenLieu = [
-        @foreach (var i in ds)
-        {
-            @:{ id: @i.id, ten: "@Html.Raw(HttpUtility.JavaScriptStringEncode(i.name))", dv: "@Html.Raw(HttpUtility.JavaScriptStringEncode(i.unit))" },
-        }
-    ];
-
-    function themDong(idChon) {
-        var opts = '<option value="0">-- Chọn nguyên liệu --</option>';
-        nguyenLieu.forEach(function (n) {
-            opts += '<option value="' + n.id + '"' + (n.id === idChon ? ' selected' : '') + '>' + n.ten + ' (' + n.dv + ')</option>';
-        });
-        var tr = document.createElement('tr');
-        tr.innerHTML =
-            '<td><select name="ingredient_id" class="form-select" onchange="tinh()">' + opts + '</select></td>' +
-            '<td><input type="number" name="quantity" class="form-control" value="0" min="0" step="any" oninput="tinh()" /></td>' +
-            '<td><input type="number" name="unit_cost" class="form-control" value="0" min="0" step="any" oninput="tinh()" /></td>' +
-            '<td class="text-end fw-bold thanhTien">0 đ</td>' +
-            '<td><button type="button" class="btn btn-sm btn-outline-danger" title="Xóa dòng" onclick="xoaDong(this)">&times;</button></td>';
-        document.getElementById('dongNhap').appendChild(tr);
-        tinh();
-    }
-
-    function xoaDong(btn) {
-        btn.closest('tr').remove();
-        tinh();
-    }
-
-    function tinh() {
-        var tong = 0, dem = 0;
-        document.querySelectorAll('#dongNhap tr').forEach(function (tr) {
-            var id = parseInt(tr.querySelector('[name=ingredient_id]').value) || 0;
-            var sl = parseFloat(tr.querySelector('[name=quantity]').value) || 0;
-            var gia = parseFloat(tr.querySelector('[name=unit_cost]').value) || 0;
-            var tt = sl * gia;
-            tong += tt;
-            if (id > 0 && sl > 0) dem++;
-            tr.querySelector('.thanhTien').textContent = tt.toLocaleString('vi-VN') + ' đ';
-        });
-        document.getElementById('tongTien').textContent = tong.toLocaleString('vi-VN') + ' đ';
-        document.getElementById('soMatHang').textContent = dem;
-    }
-
-    themDong(chonId);
-    themDong(0);
-    themDong(0);
-</script>
