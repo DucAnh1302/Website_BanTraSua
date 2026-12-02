@@ -7,12 +7,12 @@
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h3 class="fw-bold mb-1">🍬 Quản Lý Danh Sách Topping</h3>
-        <p class="text-muted small mb-0">Cấu hình các loại topping thêm vào ly nước (Trân châu, Thạch, Pudding, Kem cheese...)</p>
+        <h3 class="fw-bold mb-1">Quản Lý Danh Sách Topping</h3>
+        <p class="text-muted small mb-0">Cấu hình các loại topping thêm vào ly nước (Trân châu, Thạch, Pudding, Kem cheese)</p>
     </div>
     <div>
         <a href="/Admin/ThemTopping" class="btn btn-primary">
-            ➕ Thêm Topping Mới
+            Thêm Topping Mới
         </a>
     </div>
 </div>
@@ -32,27 +32,27 @@
                         <th>Nguyên liệu định lượng kho</th>
                         <th>Định lượng mỗi phần</th>
                         <th>Trạng thái</th>
-                        <th class="text-end" style="width: 200px;">Thao tác</th>
+                        <th class="text-end" style="width: 220px;">Thao tác</th>
                     </tr>
                 </thead>
                 <tbody>
                     @if (Model != null && Model.Count > 0)
                     {
-                        foreach (var item in Model)
+                        foreach (var tp in Model)
                         {
                             <tr>
-                                <td class="text-muted fw-bold">#@item.id</td>
+                                <td class="text-muted fw-bold">#@tp.id</td>
                                 <td>
-                                    <span class="fw-bold text-dark">@item.name</span>
+                                    <span class="fw-bold text-dark">@tp.name</span>
                                 </td>
                                 <td class="fw-bold text-danger">
-                                    + @string.Format("{0:N0} đ", item.price)
+                                    + @string.Format("{0:N0} đ", tp.price)
                                 </td>
                                 <td>
-                                    @if (item.ingredient != null)
+                                    @if (tp.ingredient != null)
                                     {
                                         <span class="badge bg-light text-dark border">
-                                            📦 @item.ingredient.name
+                                            @tp.ingredient.name
                                         </span>
                                     }
                                     else
@@ -61,9 +61,9 @@
                                     }
                                 </td>
                                 <td>
-                                    @if (item.amount_per_serving.HasValue && item.ingredient != null)
+                                    @if (tp.amount_per_serving.HasValue && tp.ingredient != null)
                                     {
-                                        <span>@item.amount_per_serving.Value @item.ingredient.unit</span>
+                                        <span>@tp.amount_per_serving.Value @tp.ingredient.unit</span>
                                     }
                                     else
                                     {
@@ -71,7 +71,7 @@
                                     }
                                 </td>
                                 <td>
-                                    @if (item.is_active)
+                                    @if (tp.is_active)
                                     {
                                         <span class="badge bg-success">Còn hàng</span>
                                     }
@@ -82,23 +82,23 @@
                                 </td>
                                 <td class="text-end">
                                     <div class="d-inline-flex gap-1 align-items-center">
-                                        <a href="/Admin/SuaTopping/@item.id" class="btn btn-sm btn-outline-primary" title="Sửa topping">
-                                            ✏️ Sửa
+                                        <a href="/Admin/SuaTopping/@tp.id" class="btn btn-sm btn-outline-primary">
+                                            Sửa
                                         </a>
 
-                                        <form method="post" action="/Admin/ToggleTrangThaiTopping" class="d-inline">
+                                        <form method="post" action="/Admin/DoiTrangThaiTopping" class="d-inline">
                                             @Html.AntiForgeryToken()
-                                            <input type="hidden" name="id" value="@item.id" />
-                                            <button type="submit" class="btn btn-sm @(item.is_active ? "btn-outline-warning" : "btn-outline-success")">
-                                                @(item.is_active ? "Ẩn" : "Bật")
+                                            <input type="hidden" name="id" value="@tp.id" />
+                                            <button type="submit" class="btn btn-sm @(tp.is_active ? "btn-outline-warning" : "btn-outline-success")">
+                                                @(tp.is_active ? "Ẩn" : "Bật")
                                             </button>
                                         </form>
 
                                         <form method="post" action="/Admin/XoaTopping" class="d-inline">
                                             @Html.AntiForgeryToken()
-                                            <input type="hidden" name="id" value="@item.id" />
-                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa topping">
-                                                🗑️
+                                            <input type="hidden" name="id" value="@tp.id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                Xóa
                                             </button>
                                         </form>
                                     </div>
@@ -109,7 +109,7 @@
                     else
                     {
                         <tr>
-                            <td colspan="7" class="text-center text-muted py-5">Chưa có loại topping nào!</td>
+                            <td colspan="7" class="text-center text-muted py-5">Chưa có loại topping nào.</td>
                         </tr>
                     }
                 </tbody>

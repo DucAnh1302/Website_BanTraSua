@@ -1,249 +1,456 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data.Entity;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Web;
 using System.Web.Mvc;
 using QL_WebBanTraSua.Filters;
 using QL_WebBanTraSua.Models;
-using QL_WebBanTraSua.Services;
 
 namespace QL_WebBanTraSua.Controllers
 {
     [RoleAuthorize("admin")]
     public class AdminController : Controller
     {
-        private db_trasuaEntities db = new db_trasuaEntities();
+        db_trasuaEntities data = new db_trasuaEntities();
 
-        protected override void Dispose(bool disposing)
+        protected override void Dispose(bool dangGiaiPhong)
         {
-            if (disposing)
+            if (dangGiaiPhong)
             {
-                db.Dispose();
+                data.Dispose();
             }
-            base.Dispose(disposing);
+            base.Dispose(dangGiaiPhong);
         }
 
         // ========================================================
-        // 1. DASHBOARD - BẢNG ĐIỀU KHIỂN & BÁO CÁO THỐNG KÊ (UC10)
+        // HÀM HỖ TRỢ NỘI BỘ (ĐỌC FORM, HOÀN KHO, ĐIỂM, NHẬT KÝ)
+        // ========================================================
+        private long LayMaTuForm(FormCollection fc, string tenTruong)
+        {
+            long ketQua;
+            if (fc != null && long.TryParse(fc[tenTruong], out ketQua))
+            {
+                return ketQua;
+            }
+            return 0;
+        }
+
+        private string LayChuoiTuForm(FormCollection fc, string tenTruong)
+        {
+            if (fc == null || string.IsNullOrEmpty(fc[tenTruong]))
+            {
+                return "";
+            }
+            return fc[tenTruong].Trim();
+        }
+
+        private bool LayTrangThaiTuForm(FormCollection fc, string tenTruong)
+        {
+            string giaTri = LayChuoiTuForm(fc, tenTruong).ToLower();
+            return giaTri.Contains("true");
+        }
+
+        private decimal? LaySoTienTuForm(FormCollection fc, string tenTruong)
+        {
+            string giaTri = LayChuoiTuForm(fc, tenTruong);
+            if (string.IsNullOrEmpty(giaTri)) return null;
+
+            decimal ketQua;
+            if (decimal.TryParse(giaTri, NumberStyles.Any, CultureInfo.InvariantCulture, out ketQua))
+            {
+                return ketQua;
+            }
+            if (decimal.TryParse(giaTri, NumberStyles.Any, CultureInfo.CurrentCulture, out ketQua))
+            {
+                return ketQua;
+            }
+            return null;
+        }
+
+        private double? LaySoThucTuForm(FormCollection fc, string tenTruong)
+        {
+            string giaTri = LayChuoiTuForm(fc, tenTruong);
+            if (string.IsNullOrEmpty(giaTri)) return null;
+
+            double ketQua;
+            if (double.TryParse(giaTri, NumberStyles.Any, CultureInfo.InvariantCulture, out ketQua))
+            {
+                return ketQua;
+            }
+            if (double.TryParse(giaTri, NumberStyles.Any, CultureInfo.CurrentCulture, out ketQua))
+            {
+                return ketQua;
+            }
+            return null;
+        }
+
+        private int? LaySoNguyenTuForm(FormCollection fc, string tenTruong)
+        {
+            string giaTri = LayChuoiTuForm(fc, tenTruong);
+            if (string.IsNullOrEmpty(giaTri)) return null;
+
+            int ketQua;
+            if (int.TryParse(giaTri, out ketQua))
+            {
+                return ketQua;
+            }
+            return null;
+        }
+
+        private string LuuAnhSanPham(HttpPostedFileBase tepAnh)
+        {
+            if (tepAnh == null || tepAnh.ContentLength <= 0) return null;
+
+            string duoiTep = Path.GetExtension(tepAnh.FileName).ToLower();
+            string tenTepMoi = Guid.NewGuid().ToString("N") + duoiTep;
+            string thuMucLuu = Server.MapPath("~/Content/images/products/");
+            if (!Directory.Exists(thuMucLuu))
+            {
+                Directory.CreateDirectory(thuMucLuu);
+            }
+            tepAnh.SaveAs(Path.Combine(thuMucLuu, tenTepMoi));
+            return "products/" + tenTepMoi;
+        }
+
+        private void CapNhatBienTheSize(product sp, string tenSize, bool duocChon, decimal? giaSize)
+        {
+            var bienTheCu = sp.product_variants != null
+                ? sp.product_variants.FirstOrDefault(v => v.size == tenSize)
+                : null;
+
+            if (duocChon && giaSize.HasValue && giaSize.Value > 0)
+            {
+                if (bienTheCu != null)
+                {
+                    bienTheCu.price = giaSize.Value;
+                    bienTheCu.updated_at = DateTime.Now;
+                }
+                else
+                {
+                    data.product_variants.Add(new product_variants
+                    {
+                        product_id = sp.id,
+                        size = tenSize,
+                        price = giaSize.Value,
+                        created_at = DateTime.Now,
+                        updated_at = DateTime.Now
+                    });
+                }
+            }
+            else if (!duocChon && bienTheCu != null)
+            {
+                bool daCoTrongDon = data.order_items.Any(ct => ct.variant_id == bienTheCu.id);
+                if (!daCoTrongDon)
+                {
+                    data.product_variants.Remove(bienTheCu);
+                }
+            }
+        }
+
+        private string XacDinhHangThanhVien(int soDiem)
+        {
+            if (soDiem >= 1000) return "Kim Cương";
+            if (soDiem >= 500) return "Vàng";
+            if (soDiem >= 100) return "Bạc";
+            return "Đồng";
+        }
+
+        private void CongDiemThanhVien(user khachHang, decimal tongThanhToan)
+        {
+            if (khachHang == null) return;
+            int diemCong = (int)Math.Floor(tongThanhToan / 10000m);
+            if (diemCong <= 0) return;
+
+            khachHang.points += diemCong;
+            khachHang.tier = XacDinhHangThanhVien(khachHang.points);
+            khachHang.updated_at = DateTime.Now;
+        }
+
+        private void TruDiemThanhVien(user khachHang, decimal tongThanhToan)
+        {
+            if (khachHang == null) return;
+            int diemTru = (int)Math.Floor(tongThanhToan / 10000m);
+            if (diemTru <= 0) return;
+
+            khachHang.points = Math.Max(0, khachHang.points - diemTru);
+            khachHang.tier = XacDinhHangThanhVien(khachHang.points);
+            khachHang.updated_at = DateTime.Now;
+        }
+
+        private void HoanKhoKhiHuyDon(order donHang)
+        {
+            if (donHang == null) return;
+
+            bool daHoanKho = data.inventory_transactions
+                .Any(gd => gd.order_id == donHang.id && gd.transaction_type == "import_cancel" && gd.quantity_changed > 0);
+            if (daHoanKho) return;
+
+            var dsDaTru = data.inventory_transactions
+                .Include(gd => gd.ingredient)
+                .Where(gd => gd.order_id == donHang.id && gd.quantity_changed < 0)
+                .ToList();
+
+            string ghiChuHoan = "Hoàn kho tự động từ hủy đơn hàng #" + donHang.id;
+
+            foreach (var gd in dsDaTru)
+            {
+                double luongHoan = Math.Abs(gd.quantity_changed);
+                if (luongHoan <= 0) continue;
+
+                var nguyenLieu = gd.ingredient ?? data.ingredients.Find(gd.ingredient_id);
+                if (nguyenLieu != null)
+                {
+                    nguyenLieu.stock_quantity += luongHoan;
+                    nguyenLieu.updated_at = DateTime.Now;
+
+                    data.inventory_transactions.Add(new inventory_transactions
+                    {
+                        ingredient_id = nguyenLieu.id,
+                        order_id = donHang.id,
+                        quantity_changed = luongHoan,
+                        transaction_type = "import_cancel",
+                        note = ghiChuHoan,
+                        created_at = DateTime.Now
+                    });
+                }
+            }
+        }
+
+        private void GhiNhatKy(string hanhDong, string moTa, string loaiDoiTuong, string maDoiTuong)
+        {
+            long? maNguoiDung = Session["UserId"] != null ? (long?)Convert.ToInt64(Session["UserId"]) : null;
+            string diaChiIp = Request != null ? Request.UserHostAddress : null;
+            string trinhDuyet = Request != null ? Request.UserAgent : null;
+
+            data.audit_logs.Add(new audit_logs
+            {
+                user_id = maNguoiDung,
+                user_email = Session["UserEmail"] as string,
+                user_role = Session["UserRole"] as string,
+                action = hanhDong,
+                description = moTa,
+                target_type = loaiDoiTuong,
+                target_id = maDoiTuong,
+                ip_address = diaChiIp != null && diaChiIp.Length > 45 ? diaChiIp.Substring(0, 45) : diaChiIp,
+                user_agent = trinhDuyet,
+                created_at = DateTime.Now,
+                updated_at = DateTime.Now
+            });
+        }
+
+        // ========================================================
+        // 1. TRANG TỔNG QUAN QUẢN TRỊ
         // ========================================================
         public ActionResult Index()
         {
             ViewBag.ActiveMenu = "Dashboard";
 
-            DateTime today = DateTime.Today;
+            DateTime homNay = DateTime.Today;
 
-            // Thống kê doanh thu
-            decimal totalRevenue = db.orders
-                .Where(o => o.order_status == "completed")
-                .Select(o => (decimal?)o.final_total)
+            decimal tongDoanhThu = data.orders
+                .Where(d => d.order_status == "completed")
+                .Select(d => (decimal?)d.final_total)
                 .DefaultIfEmpty(0)
                 .Sum() ?? 0;
 
-            decimal todayRevenue = db.orders
-                .Where(o => o.order_status == "completed" && o.created_at >= today)
-                .Select(o => (decimal?)o.final_total)
+            decimal doanhThuHomNay = data.orders
+                .Where(d => d.order_status == "completed" && d.created_at >= homNay)
+                .Select(d => (decimal?)d.final_total)
                 .DefaultIfEmpty(0)
                 .Sum() ?? 0;
 
-            // Thống kê đơn hàng
-            int totalOrders = db.orders.Count();
-            int pendingOrders = db.orders.Count(o => o.order_status == "pending");
-            int preparingOrders = db.orders.Count(o => o.order_status == "preparing");
-            int shippingOrders = db.orders.Count(o => o.order_status == "shipping");
-            int completedOrders = db.orders.Count(o => o.order_status == "completed");
-            int cancelledOrders = db.orders.Count(o => o.order_status == "cancelled");
+            int tongDonHang = data.orders.Count();
+            int donChoDuyet = data.orders.Count(d => d.order_status == "pending");
+            int donDangPha = data.orders.Count(d => d.order_status == "preparing");
+            int donDangGiao = data.orders.Count(d => d.order_status == "shipping");
+            int donHoanThanh = data.orders.Count(d => d.order_status == "completed");
+            int donDaHuy = data.orders.Count(d => d.order_status == "cancelled");
 
-            // Thống kê chung
-            int totalProducts = db.products.Count();
-            int totalCustomers = db.users.Count(u => u.role == "customer");
-            int totalStaff = db.users.Count(u => u.role != "customer");
+            int tongSanPham = data.products.Count();
+            int tongKhachHang = data.users.Count(nd => nd.role == "customer");
+            int tongNhanVien = data.users.Count(nd => nd.role != "customer");
 
-            // Cảnh báo cạn kho (UC10: stock_quantity <= min_stock)
-            var stockAlerts = db.ingredients
-                .Where(i => i.stock_quantity <= i.min_stock)
-                .OrderBy(i => i.stock_quantity)
+            var dsCanhBaoKho = data.ingredients
+                .Where(nl => nl.stock_quantity <= nl.min_stock)
+                .OrderBy(nl => nl.stock_quantity)
                 .Take(8)
                 .ToList();
 
-            // Đơn hàng gần nhất
-            var recentOrders = db.orders
-                .Include(o => o.user)
-                .OrderByDescending(o => o.created_at)
+            var dsDonGanDay = data.orders
+                .Include(d => d.user)
+                .OrderByDescending(d => d.created_at)
                 .Take(6)
                 .ToList();
 
-            // Đưa số liệu vào ViewBag
-            ViewBag.TotalRevenue = totalRevenue;
-            ViewBag.TodayRevenue = todayRevenue;
-            ViewBag.TotalOrders = totalOrders;
-            ViewBag.PendingOrders = pendingOrders;
-            ViewBag.PreparingOrders = preparingOrders;
-            ViewBag.ShippingOrders = shippingOrders;
-            ViewBag.CompletedOrders = completedOrders;
-            ViewBag.CancelledOrders = cancelledOrders;
-            ViewBag.TotalProducts = totalProducts;
-            ViewBag.TotalCustomers = totalCustomers;
-            ViewBag.TotalStaff = totalStaff;
-            ViewBag.StockAlerts = stockAlerts;
+            ViewBag.TongDoanhThu = tongDoanhThu;
+            ViewBag.DoanhThuHomNay = doanhThuHomNay;
+            ViewBag.TongDonHang = tongDonHang;
+            ViewBag.DonChoDuyet = donChoDuyet;
+            ViewBag.DonDangPha = donDangPha;
+            ViewBag.DonDangGiao = donDangGiao;
+            ViewBag.DonHoanThanh = donHoanThanh;
+            ViewBag.DonDaHuy = donDaHuy;
+            ViewBag.TongSanPham = tongSanPham;
+            ViewBag.TongKhachHang = tongKhachHang;
+            ViewBag.TongNhanVien = tongNhanVien;
+            ViewBag.DsCanhBaoKho = dsCanhBaoKho;
 
-            return View(recentOrders);
+            return View(dsDonGanDay);
         }
 
         // ========================================================
-        // 2. QUẢN LÝ SẢN PHẨM (UC02)
+        // 2. QUẢN LÝ SẢN PHẨM
         // ========================================================
-        public ActionResult QuanLySanPham(string search, long? category_id, string status)
+        public ActionResult QuanLySanPham(string tuKhoa, long? maDanhMuc, string trangThai)
         {
             ViewBag.ActiveMenu = "SanPham";
 
-            var query = db.products
-                .Include(p => p.category)
-                .Include(p => p.product_variants)
+            var truyVan = data.products
+                .Include(sp => sp.category)
+                .Include(sp => sp.product_variants)
                 .AsQueryable();
 
-            if (!string.IsNullOrEmpty(search))
+            if (!string.IsNullOrEmpty(tuKhoa))
             {
-                string s = search.Trim().ToLower();
-                query = query.Where(p => p.name.ToLower().Contains(s));
+                string tim = tuKhoa.Trim().ToLower();
+                truyVan = truyVan.Where(sp => sp.name.ToLower().Contains(tim));
             }
 
-            if (category_id.HasValue && category_id.Value > 0)
+            if (maDanhMuc.HasValue && maDanhMuc.Value > 0)
             {
-                query = query.Where(p => p.category_id == category_id.Value);
+                truyVan = truyVan.Where(sp => sp.category_id == maDanhMuc.Value);
             }
 
-            if (!string.IsNullOrEmpty(status))
+            if (!string.IsNullOrEmpty(trangThai))
             {
-                if (status == "active")
-                    query = query.Where(p => p.is_active == true);
-                else if (status == "inactive")
-                    query = query.Where(p => p.is_active == false);
+                if (trangThai == "active")
+                    truyVan = truyVan.Where(sp => sp.is_active == true);
+                else if (trangThai == "inactive")
+                    truyVan = truyVan.Where(sp => sp.is_active == false);
             }
 
-            var dssp = query.OrderByDescending(p => p.id).ToList();
+            var dsSanPham = truyVan.OrderByDescending(sp => sp.id).ToList();
 
-            ViewBag.Categories = db.categories.OrderBy(c => c.name).ToList();
-            ViewBag.Search = search;
-            ViewBag.CategoryId = category_id;
-            ViewBag.Status = status;
+            ViewBag.DsDanhMuc = data.categories.OrderBy(dm => dm.name).ToList();
+            ViewBag.TuKhoa = tuKhoa;
+            ViewBag.MaDanhMuc = maDanhMuc;
+            ViewBag.TrangThai = trangThai;
 
-            return View(dssp);
+            return View(dsSanPham);
         }
 
         // GET: Thêm sản phẩm
         public ActionResult ThemSanPham()
         {
             ViewBag.ActiveMenu = "SanPham";
-            ViewBag.Categories = new SelectList(db.categories.Where(c => c.is_active).OrderBy(c => c.name).ToList(), "id", "name");
+            ViewBag.DsDanhMuc = new SelectList(
+                data.categories.Where(dm => dm.is_active).OrderBy(dm => dm.name).ToList(),
+                "id", "name"
+            );
             return View();
         }
 
         // POST: Thêm sản phẩm
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult ThemSanPham(product sp, HttpPostedFileBase imageFile, decimal? priceS, decimal? priceM, decimal? priceL)
+        public ActionResult ThemSanPham(FormCollection fc, HttpPostedFileBase tepAnh)
         {
             ViewBag.ActiveMenu = "SanPham";
 
-            if (string.IsNullOrWhiteSpace(sp.name))
-            {
-                ModelState.AddModelError("name", "Tên sản phẩm không được để trống!");
-            }
+            string tenSP = LayChuoiTuForm(fc, "tenSP");
+            long maDanhMuc = LayMaTuForm(fc, "maDanhMuc");
+            string moTa = LayChuoiTuForm(fc, "moTa");
+            string duongDanAnh = LayChuoiTuForm(fc, "duongDanAnh");
+            bool dangMoBan = LayTrangThaiTuForm(fc, "trangThaiBan");
 
-            if (sp.category_id <= 0)
+            string[] dsSizeChon = fc.GetValues("sizeApDung") ?? new string[0];
+            bool chonS = dsSizeChon.Contains("S");
+            bool chonM = dsSizeChon.Contains("M");
+            bool chonL = dsSizeChon.Contains("L");
+
+            decimal? giaS = LaySoTienTuForm(fc, "giaSizeS");
+            decimal? giaM = LaySoTienTuForm(fc, "giaSizeM");
+            decimal? giaL = LaySoTienTuForm(fc, "giaSizeL");
+
+            var spMoi = new product
             {
-                ModelState.AddModelError("category_id", "Vui lòng chọn danh mục hợp lệ!");
+                name = tenSP,
+                category_id = maDanhMuc,
+                description = moTa,
+                image = duongDanAnh,
+                is_active = dangMoBan
+            };
+
+            if (string.IsNullOrWhiteSpace(tenSP))
+            {
+                ModelState.AddModelError("name", "Tên món nước không được để trống.");
+            }
+            if (maDanhMuc <= 0)
+            {
+                ModelState.AddModelError("category_id", "Vui lòng chọn danh mục hợp lệ.");
             }
 
             if (ModelState.IsValid)
             {
-                // Xử lý upload ảnh nếu có
-                if (imageFile != null && imageFile.ContentLength > 0)
+                string anhUpload = LuuAnhSanPham(tepAnh);
+                if (!string.IsNullOrEmpty(anhUpload))
                 {
-                    string ext = Path.GetExtension(imageFile.FileName).ToLower();
-                    string newFileName = Guid.NewGuid().ToString("N") + ext;
-                    string uploadDir = Server.MapPath("~/Content/images/products/");
-                    if (!Directory.Exists(uploadDir))
-                    {
-                        Directory.CreateDirectory(uploadDir);
-                    }
-                    imageFile.SaveAs(Path.Combine(uploadDir, newFileName));
-                    sp.image = "products/" + newFileName;
+                    spMoi.image = anhUpload;
                 }
 
-                sp.created_at = DateTime.Now;
-                sp.updated_at = DateTime.Now;
-                db.products.Add(sp);
-                db.SaveChanges();
+                spMoi.created_at = DateTime.Now;
+                spMoi.updated_at = DateTime.Now;
+                data.products.Add(spMoi);
+                data.SaveChanges();
 
-                // Tạo biến thể size S, M, L nếu có nhập giá
-                if (priceS.HasValue && priceS.Value > 0)
-                {
-                    db.product_variants.Add(new product_variants
-                    {
-                        product_id = sp.id,
-                        size = "S",
-                        price = priceS.Value,
-                        created_at = DateTime.Now,
-                        updated_at = DateTime.Now
-                    });
-                }
+                CapNhatBienTheSize(spMoi, "S", chonS, giaS);
+                CapNhatBienTheSize(spMoi, "M", chonM, giaM);
+                CapNhatBienTheSize(spMoi, "L", chonL, giaL);
+                data.SaveChanges();
 
-                if (priceM.HasValue && priceM.Value > 0)
-                {
-                    db.product_variants.Add(new product_variants
-                    {
-                        product_id = sp.id,
-                        size = "M",
-                        price = priceM.Value,
-                        created_at = DateTime.Now,
-                        updated_at = DateTime.Now
-                    });
-                }
-
-                if (priceL.HasValue && priceL.Value > 0)
-                {
-                    db.product_variants.Add(new product_variants
-                    {
-                        product_id = sp.id,
-                        size = "L",
-                        price = priceL.Value,
-                        created_at = DateTime.Now,
-                        updated_at = DateTime.Now
-                    });
-                }
-
-                db.SaveChanges();
-                Session["Success"] = "Thêm mới món nước '" + sp.name + "' thành công!";
+                Session["Success"] = "Đã thêm món nước '" + spMoi.name + "' thành công.";
                 return RedirectToAction("QuanLySanPham");
             }
 
-            ViewBag.Categories = new SelectList(db.categories.Where(c => c.is_active).OrderBy(c => c.name).ToList(), "id", "name", sp.category_id);
-            return View(sp);
+            ViewBag.DsDanhMuc = new SelectList(
+                data.categories.Where(dm => dm.is_active).OrderBy(dm => dm.name).ToList(),
+                "id", "name", maDanhMuc
+            );
+            ViewBag.CoSizeS = chonS;
+            ViewBag.CoSizeM = chonM;
+            ViewBag.CoSizeL = chonL;
+            ViewBag.GiaSizeS = giaS ?? 25000;
+            ViewBag.GiaSizeM = giaM ?? 30000;
+            ViewBag.GiaSizeL = giaL ?? 35000;
+            return View(spMoi);
         }
 
         // GET: Sửa sản phẩm
         public ActionResult SuaSanPham(long id)
         {
             ViewBag.ActiveMenu = "SanPham";
-            var sp = db.products.Include(p => p.product_variants).FirstOrDefault(p => p.id == id);
+            var sp = data.products.Include(p => p.product_variants).FirstOrDefault(p => p.id == id);
             if (sp == null)
             {
-                Session["Error"] = "Không tìm thấy sản phẩm yêu cầu!";
+                Session["Error"] = "Không tìm thấy sản phẩm yêu cầu.";
                 return RedirectToAction("QuanLySanPham");
             }
 
-            ViewBag.Categories = new SelectList(db.categories.OrderBy(c => c.name).ToList(), "id", "name", sp.category_id);
+            ViewBag.DsDanhMuc = new SelectList(data.categories.OrderBy(dm => dm.name).ToList(), "id", "name", sp.category_id);
 
-            var vS = sp.product_variants.FirstOrDefault(v => v.size == "S");
-            var vM = sp.product_variants.FirstOrDefault(v => v.size == "M");
-            var vL = sp.product_variants.FirstOrDefault(v => v.size == "L");
+            var bienTheS = sp.product_variants.FirstOrDefault(v => v.size == "S");
+            var bienTheM = sp.product_variants.FirstOrDefault(v => v.size == "M");
+            var bienTheL = sp.product_variants.FirstOrDefault(v => v.size == "L");
 
-            ViewBag.PriceS = vS != null ? vS.price : 0;
-            ViewBag.PriceM = vM != null ? vM.price : 0;
-            ViewBag.PriceL = vL != null ? vL.price : 0;
+            ViewBag.CoSizeS = bienTheS != null;
+            ViewBag.CoSizeM = bienTheM != null;
+            ViewBag.CoSizeL = bienTheL != null;
+            ViewBag.GiaSizeS = bienTheS != null ? bienTheS.price : 0;
+            ViewBag.GiaSizeM = bienTheM != null ? bienTheM.price : 0;
+            ViewBag.GiaSizeL = bienTheL != null ? bienTheL.price : 0;
 
             return View(sp);
         }
@@ -251,165 +458,130 @@ namespace QL_WebBanTraSua.Controllers
         // POST: Sửa sản phẩm
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult SuaSanPham(product sp, HttpPostedFileBase imageFile, decimal? priceS, decimal? priceM, decimal? priceL)
+        public ActionResult SuaSanPham(FormCollection fc, HttpPostedFileBase tepAnh)
         {
             ViewBag.ActiveMenu = "SanPham";
-            var existing = db.products.Include(p => p.product_variants).FirstOrDefault(p => p.id == sp.id);
-            if (existing == null)
+            long maSP = LayMaTuForm(fc, "id");
+            var spCu = data.products.Include(p => p.product_variants).FirstOrDefault(p => p.id == maSP);
+            if (spCu == null)
             {
-                Session["Error"] = "Không tìm thấy sản phẩm!";
+                Session["Error"] = "Không tìm thấy sản phẩm.";
                 return RedirectToAction("QuanLySanPham");
+            }
+
+            string tenSP = LayChuoiTuForm(fc, "tenSP");
+            long maDanhMuc = LayMaTuForm(fc, "maDanhMuc");
+            string moTa = LayChuoiTuForm(fc, "moTa");
+            string duongDanAnh = LayChuoiTuForm(fc, "duongDanAnh");
+            bool dangMoBan = LayTrangThaiTuForm(fc, "trangThaiBan");
+
+            string[] dsSizeChon = fc.GetValues("sizeApDung") ?? new string[0];
+            bool chonS = dsSizeChon.Contains("S");
+            bool chonM = dsSizeChon.Contains("M");
+            bool chonL = dsSizeChon.Contains("L");
+
+            decimal? giaS = LaySoTienTuForm(fc, "giaSizeS");
+            decimal? giaM = LaySoTienTuForm(fc, "giaSizeM");
+            decimal? giaL = LaySoTienTuForm(fc, "giaSizeL");
+
+            if (string.IsNullOrWhiteSpace(tenSP))
+            {
+                ModelState.AddModelError("name", "Tên món nước không được để trống.");
+            }
+            if (maDanhMuc <= 0)
+            {
+                ModelState.AddModelError("category_id", "Vui lòng chọn danh mục hợp lệ.");
             }
 
             if (ModelState.IsValid)
             {
-                existing.name = sp.name;
-                existing.category_id = sp.category_id;
-                existing.description = sp.description;
-                existing.is_active = sp.is_active;
-                existing.updated_at = DateTime.Now;
+                spCu.name = tenSP;
+                spCu.category_id = maDanhMuc;
+                spCu.description = moTa;
+                spCu.is_active = dangMoBan;
+                spCu.updated_at = DateTime.Now;
 
-                // Xử lý upload ảnh mới
-                if (imageFile != null && imageFile.ContentLength > 0)
+                string anhUpload = LuuAnhSanPham(tepAnh);
+                if (!string.IsNullOrEmpty(anhUpload))
                 {
-                    string ext = Path.GetExtension(imageFile.FileName).ToLower();
-                    string newFileName = Guid.NewGuid().ToString("N") + ext;
-                    string uploadDir = Server.MapPath("~/Content/images/products/");
-                    if (!Directory.Exists(uploadDir))
-                    {
-                        Directory.CreateDirectory(uploadDir);
-                    }
-                    imageFile.SaveAs(Path.Combine(uploadDir, newFileName));
-                    existing.image = "products/" + newFileName;
+                    spCu.image = anhUpload;
                 }
-                else if (!string.IsNullOrEmpty(sp.image))
+                else if (!string.IsNullOrEmpty(duongDanAnh))
                 {
-                    existing.image = sp.image;
+                    spCu.image = duongDanAnh;
                 }
 
-                // Cập nhật Size S
-                var varS = existing.product_variants.FirstOrDefault(v => v.size == "S");
-                if (priceS.HasValue && priceS.Value > 0)
-                {
-                    if (varS != null)
-                    {
-                        varS.price = priceS.Value;
-                        varS.updated_at = DateTime.Now;
-                    }
-                    else
-                    {
-                        db.product_variants.Add(new product_variants
-                        {
-                            product_id = existing.id,
-                            size = "S",
-                            price = priceS.Value,
-                            created_at = DateTime.Now,
-                            updated_at = DateTime.Now
-                        });
-                    }
-                }
+                CapNhatBienTheSize(spCu, "S", chonS, giaS);
+                CapNhatBienTheSize(spCu, "M", chonM, giaM);
+                CapNhatBienTheSize(spCu, "L", chonL, giaL);
 
-                // Cập nhật Size M
-                var varM = existing.product_variants.FirstOrDefault(v => v.size == "M");
-                if (priceM.HasValue && priceM.Value > 0)
-                {
-                    if (varM != null)
-                    {
-                        varM.price = priceM.Value;
-                        varM.updated_at = DateTime.Now;
-                    }
-                    else
-                    {
-                        db.product_variants.Add(new product_variants
-                        {
-                            product_id = existing.id,
-                            size = "M",
-                            price = priceM.Value,
-                            created_at = DateTime.Now,
-                            updated_at = DateTime.Now
-                        });
-                    }
-                }
-
-                // Cập nhật Size L
-                var varL = existing.product_variants.FirstOrDefault(v => v.size == "L");
-                if (priceL.HasValue && priceL.Value > 0)
-                {
-                    if (varL != null)
-                    {
-                        varL.price = priceL.Value;
-                        varL.updated_at = DateTime.Now;
-                    }
-                    else
-                    {
-                        db.product_variants.Add(new product_variants
-                        {
-                            product_id = existing.id,
-                            size = "L",
-                            price = priceL.Value,
-                            created_at = DateTime.Now,
-                            updated_at = DateTime.Now
-                        });
-                    }
-                }
-
-                db.SaveChanges();
-                Session["Success"] = "Cập nhật sản phẩm '" + existing.name + "' thành công!";
+                data.SaveChanges();
+                Session["Success"] = "Cập nhật sản phẩm '" + spCu.name + "' thành công.";
                 return RedirectToAction("QuanLySanPham");
             }
 
-            ViewBag.Categories = new SelectList(db.categories.OrderBy(c => c.name).ToList(), "id", "name", sp.category_id);
-            return View(sp);
+            spCu.name = tenSP;
+            spCu.category_id = maDanhMuc;
+            spCu.description = moTa;
+            spCu.is_active = dangMoBan;
+
+            ViewBag.DsDanhMuc = new SelectList(data.categories.OrderBy(dm => dm.name).ToList(), "id", "name", maDanhMuc);
+            ViewBag.CoSizeS = chonS;
+            ViewBag.CoSizeM = chonM;
+            ViewBag.CoSizeL = chonL;
+            ViewBag.GiaSizeS = giaS ?? 0;
+            ViewBag.GiaSizeM = giaM ?? 0;
+            ViewBag.GiaSizeL = giaL ?? 0;
+            return View(spCu);
         }
 
         // POST: Xóa sản phẩm
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult XoaSanPham(long id)
+        public ActionResult XoaSanPham(FormCollection fc)
         {
-            var sp = db.products.Include(p => p.product_variants).FirstOrDefault(p => p.id == id);
+            long id = LayMaTuForm(fc, "id");
+            var sp = data.products.Include(p => p.product_variants).FirstOrDefault(p => p.id == id);
             if (sp != null)
             {
-                // Kiểm tra xem sản phẩm đã có trong chi tiết đơn hàng hay chưa
-                var variantIds = sp.product_variants.Select(v => v.id).ToList();
-                bool hasOrders = db.order_items.Any(oi => variantIds.Contains(oi.variant_id));
+                var dsMaBienThe = sp.product_variants.Select(v => v.id).ToList();
+                bool daCoDonHang = data.order_items.Any(ct => dsMaBienThe.Contains(ct.variant_id));
 
-                if (hasOrders)
+                if (daCoDonHang)
                 {
-                    // Chuyển sang tạm ngưng bán để đảm bảo toàn vẹn dữ liệu
                     sp.is_active = false;
                     sp.updated_at = DateTime.Now;
-                    db.SaveChanges();
-                    Session["Error"] = "Sản phẩm '" + sp.name + "' đã phát sinh đơn hàng trong quá khứ! Hệ thống đã tự động chuyển sang trạng thái TẠM NGƯNG BÁN thay vì xóa vĩnh viễn.";
+                    data.SaveChanges();
+                    Session["Error"] = "Sản phẩm '" + sp.name + "' đã phát sinh đơn hàng trong quá khứ nên được chuyển sang tạm ngưng bán.";
                 }
                 else
                 {
-                    // Xóa các biến thể trước
-                    var variants = sp.product_variants.ToList();
-                    foreach (var v in variants)
+                    var dsBienThe = sp.product_variants.ToList();
+                    foreach (var bienThe in dsBienThe)
                     {
-                        db.product_variants.Remove(v);
+                        data.product_variants.Remove(bienThe);
                     }
-                    db.products.Remove(sp);
-                    db.SaveChanges();
-                    Session["Success"] = "Đã xóa vĩnh viễn món nước '" + sp.name + "' thành công!";
+                    data.products.Remove(sp);
+                    data.SaveChanges();
+                    Session["Success"] = "Đã xóa món nước '" + sp.name + "' thành công.";
                 }
             }
             return RedirectToAction("QuanLySanPham");
         }
 
-        // POST: Đổi trạng thái hiển thị
+        // POST: Đổi trạng thái hiển thị sản phẩm
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult ToggleTrangThaiSanPham(long id)
+        public ActionResult DoiTrangThaiSanPham(FormCollection fc)
         {
-            var sp = db.products.Find(id);
+            long id = LayMaTuForm(fc, "id");
+            var sp = data.products.Find(id);
             if (sp != null)
             {
                 sp.is_active = !sp.is_active;
                 sp.updated_at = DateTime.Now;
-                db.SaveChanges();
-                Session["Success"] = "Đã " + (sp.is_active ? "kích hoạt mở bán" : "tạm ngưng kinh doanh") + " món: " + sp.name;
+                data.SaveChanges();
+                Session["Success"] = "Đã " + (sp.is_active ? "mở bán" : "tạm ngưng") + " món: " + sp.name;
             }
             return RedirectToAction("QuanLySanPham");
         }
@@ -417,53 +589,56 @@ namespace QL_WebBanTraSua.Controllers
         // ========================================================
         // 3. QUẢN LÝ DANH MỤC SẢN PHẨM
         // ========================================================
-        public ActionResult QuanLyDanhMuc(string search)
+        public ActionResult QuanLyDanhMuc(string tuKhoa)
         {
             ViewBag.ActiveMenu = "DanhMuc";
 
-            var query = db.categories.Include(c => c.products).AsQueryable();
-            if (!string.IsNullOrEmpty(search))
+            var truyVan = data.categories.Include(dm => dm.products).AsQueryable();
+            if (!string.IsNullOrEmpty(tuKhoa))
             {
-                string s = search.Trim().ToLower();
-                query = query.Where(c => c.name.ToLower().Contains(s));
+                string tim = tuKhoa.Trim().ToLower();
+                truyVan = truyVan.Where(dm => dm.name.ToLower().Contains(tim));
             }
 
-            var dsdm = query.OrderBy(c => c.id).ToList();
-            ViewBag.Search = search;
-            return View(dsdm);
+            var dsDanhMuc = truyVan.OrderBy(dm => dm.id).ToList();
+            ViewBag.TuKhoa = tuKhoa;
+            return View(dsDanhMuc);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult ThemDanhMuc(string name, bool is_active = true)
+        public ActionResult ThemDanhMuc(FormCollection fc)
         {
-            if (string.IsNullOrWhiteSpace(name))
+            string tenDanhMuc = LayChuoiTuForm(fc, "tenDanhMuc");
+            bool hoatDong = LayTrangThaiTuForm(fc, "hoatDong");
+
+            if (string.IsNullOrWhiteSpace(tenDanhMuc))
             {
-                Session["Error"] = "Tên danh mục không được để trống!";
+                Session["Error"] = "Tên danh mục không được để trống.";
                 return RedirectToAction("QuanLyDanhMuc");
             }
 
-            var dm = new category
+            var dmMoi = new category
             {
-                name = name.Trim(),
-                is_active = is_active,
+                name = tenDanhMuc,
+                is_active = hoatDong,
                 created_at = DateTime.Now,
                 updated_at = DateTime.Now
             };
 
-            db.categories.Add(dm);
-            db.SaveChanges();
-            Session["Success"] = "Thêm danh mục mới '" + dm.name + "' thành công!";
+            data.categories.Add(dmMoi);
+            data.SaveChanges();
+            Session["Success"] = "Thêm danh mục mới '" + dmMoi.name + "' thành công.";
             return RedirectToAction("QuanLyDanhMuc");
         }
 
         public ActionResult SuaDanhMuc(long id)
         {
             ViewBag.ActiveMenu = "DanhMuc";
-            var dm = db.categories.Find(id);
+            var dm = data.categories.Find(id);
             if (dm == null)
             {
-                Session["Error"] = "Không tìm thấy danh mục!";
+                Session["Error"] = "Không tìm thấy danh mục.";
                 return RedirectToAction("QuanLyDanhMuc");
             }
             return View(dm);
@@ -471,47 +646,54 @@ namespace QL_WebBanTraSua.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult SuaDanhMuc(category dm)
+        public ActionResult SuaDanhMuc(FormCollection fc)
         {
             ViewBag.ActiveMenu = "DanhMuc";
-            var existing = db.categories.Find(dm.id);
-            if (existing == null)
+            long id = LayMaTuForm(fc, "id");
+            var dmCu = data.categories.Find(id);
+            if (dmCu == null)
             {
-                Session["Error"] = "Không tìm thấy danh mục!";
+                Session["Error"] = "Không tìm thấy danh mục.";
                 return RedirectToAction("QuanLyDanhMuc");
             }
 
-            if (string.IsNullOrWhiteSpace(dm.name))
+            string tenDanhMuc = LayChuoiTuForm(fc, "tenDanhMuc");
+            bool hoatDong = LayTrangThaiTuForm(fc, "hoatDong");
+
+            if (string.IsNullOrWhiteSpace(tenDanhMuc))
             {
-                ModelState.AddModelError("name", "Tên danh mục không được để trống!");
-                return View(dm);
+                ModelState.AddModelError("name", "Tên danh mục không được để trống.");
+                dmCu.name = tenDanhMuc;
+                dmCu.is_active = hoatDong;
+                return View(dmCu);
             }
 
-            existing.name = dm.name.Trim();
-            existing.is_active = dm.is_active;
-            existing.updated_at = DateTime.Now;
+            dmCu.name = tenDanhMuc;
+            dmCu.is_active = hoatDong;
+            dmCu.updated_at = DateTime.Now;
 
-            db.SaveChanges();
-            Session["Success"] = "Cập nhật danh mục thành công!";
+            data.SaveChanges();
+            Session["Success"] = "Cập nhật danh mục thành công.";
             return RedirectToAction("QuanLyDanhMuc");
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult XoaDanhMuc(long id)
+        public ActionResult XoaDanhMuc(FormCollection fc)
         {
-            var dm = db.categories.Include(c => c.products).FirstOrDefault(c => c.id == id);
+            long id = LayMaTuForm(fc, "id");
+            var dm = data.categories.Include(c => c.products).FirstOrDefault(c => c.id == id);
             if (dm != null)
             {
                 if (dm.products.Count > 0)
                 {
-                    Session["Error"] = "Không thể xóa danh mục '" + dm.name + "' vì đang chứa " + dm.products.Count + " món nước! Hãy chuyển sản phẩm sang danh mục khác trước.";
+                    Session["Error"] = "Không thể xóa danh mục '" + dm.name + "' vì đang chứa " + dm.products.Count + " món nước.";
                 }
                 else
                 {
-                    db.categories.Remove(dm);
-                    db.SaveChanges();
-                    Session["Success"] = "Xóa danh mục '" + dm.name + "' thành công!";
+                    data.categories.Remove(dm);
+                    data.SaveChanges();
+                    Session["Success"] = "Xóa danh mục '" + dm.name + "' thành công.";
                 }
             }
             return RedirectToAction("QuanLyDanhMuc");
@@ -519,54 +701,55 @@ namespace QL_WebBanTraSua.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult ToggleTrangThaiDanhMuc(long id)
+        public ActionResult DoiTrangThaiDanhMuc(FormCollection fc)
         {
-            var dm = db.categories.Find(id);
+            long id = LayMaTuForm(fc, "id");
+            var dm = data.categories.Find(id);
             if (dm != null)
             {
                 dm.is_active = !dm.is_active;
                 dm.updated_at = DateTime.Now;
-                db.SaveChanges();
+                data.SaveChanges();
                 Session["Success"] = "Đã cập nhật trạng thái danh mục: " + dm.name;
             }
             return RedirectToAction("QuanLyDanhMuc");
         }
 
         // ========================================================
-        // 4. QUẢN LÝ ĐƠN HÀNG (UC03, UC06, UC10)
+        // 4. QUẢN LÝ ĐƠN HÀNG
         // ========================================================
-        public ActionResult QuanLyDonHang(string status, string search)
+        public ActionResult QuanLyDonHang(string trangThai, string tuKhoa)
         {
             ViewBag.ActiveMenu = "DonHang";
 
-            var query = db.orders
-                .Include(o => o.user)
-                .Include(o => o.order_items)
+            var truyVan = data.orders
+                .Include(d => d.user)
+                .Include(d => d.order_items)
                 .AsQueryable();
 
-            if (!string.IsNullOrEmpty(status))
+            if (!string.IsNullOrEmpty(trangThai))
             {
-                query = query.Where(o => o.order_status == status);
+                truyVan = truyVan.Where(d => d.order_status == trangThai);
             }
 
-            if (!string.IsNullOrEmpty(search))
+            if (!string.IsNullOrEmpty(tuKhoa))
             {
-                string s = search.Trim().ToLower();
-                long searchId;
-                if (long.TryParse(s, out searchId))
+                string tim = tuKhoa.Trim().ToLower();
+                long maTim;
+                if (long.TryParse(tim, out maTim))
                 {
-                    query = query.Where(o => o.id == searchId || o.shipping_phone.Contains(s));
+                    truyVan = truyVan.Where(d => d.id == maTim || d.shipping_phone.Contains(tim));
                 }
                 else
                 {
-                    query = query.Where(o => o.shipping_name.ToLower().Contains(s) || o.shipping_phone.Contains(s));
+                    truyVan = truyVan.Where(d => d.shipping_name.ToLower().Contains(tim) || d.shipping_phone.Contains(tim));
                 }
             }
 
-            var dsDonHang = query.OrderByDescending(o => o.created_at).ToList();
+            var dsDonHang = truyVan.OrderByDescending(d => d.created_at).ToList();
 
-            ViewBag.Status = status;
-            ViewBag.Search = search;
+            ViewBag.TrangThai = trangThai;
+            ViewBag.TuKhoa = tuKhoa;
             return View(dsDonHang);
         }
 
@@ -574,85 +757,84 @@ namespace QL_WebBanTraSua.Controllers
         {
             ViewBag.ActiveMenu = "DonHang";
 
-            var order = db.orders
-                .Include(o => o.user)
-                .Include(o => o.order_items.Select(oi => oi.product_variants.product))
-                .Include(o => o.order_items.Select(oi => oi.order_item_toppings))
-                .FirstOrDefault(o => o.id == id);
+            var donHang = data.orders
+                .Include(d => d.user)
+                .Include(d => d.order_items.Select(ct => ct.product_variants.product))
+                .Include(d => d.order_items.Select(ct => ct.order_item_toppings))
+                .FirstOrDefault(d => d.id == id);
 
-            if (order == null)
+            if (donHang == null)
             {
                 Session["Error"] = "Không tìm thấy đơn hàng #" + id;
                 return RedirectToAction("QuanLyDonHang");
             }
 
-            return View(order);
+            return View(donHang);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult CapNhatTrangThaiDonHang(long id, string order_status, string payment_status)
+        public ActionResult CapNhatTrangThaiDonHang(FormCollection fc)
         {
-            var order = db.orders
-                .Include(o => o.user)
-                .FirstOrDefault(o => o.id == id);
+            long id = LayMaTuForm(fc, "id");
+            string trangThaiDon = LayChuoiTuForm(fc, "trangThaiDon");
+            string trangThaiThanhToan = LayChuoiTuForm(fc, "trangThaiThanhToan");
 
-            if (order == null)
+            var donHang = data.orders
+                .Include(d => d.user)
+                .FirstOrDefault(d => d.id == id);
+
+            if (donHang == null)
             {
-                Session["Error"] = "Không tìm thấy đơn hàng!";
+                Session["Error"] = "Không tìm thấy đơn hàng.";
                 return RedirectToAction("QuanLyDonHang");
             }
 
-            string oldStatus = order.order_status;
-            order.order_status = order_status;
-            order.payment_status = payment_status;
-            order.updated_at = DateTime.Now;
+            string trangThaiCu = donHang.order_status;
+            donHang.order_status = trangThaiDon;
+            donHang.payment_status = trangThaiThanhToan;
+            donHang.updated_at = DateTime.Now;
 
-            // Xử lý hoàn kho & điểm thành viên chuẩn xác khi hủy / hoàn thành đơn
-            if (oldStatus != "cancelled" && order_status == "cancelled")
+            if (trangThaiCu != "cancelled" && trangThaiDon == "cancelled")
             {
-                InventoryService.RefundOrderStock(db, order);
-                if (oldStatus == "completed" && order.customer_id.HasValue && order.user != null)
+                HoanKhoKhiHuyDon(donHang);
+                if (trangThaiCu == "completed" && donHang.customer_id.HasValue && donHang.user != null)
                 {
-                    InventoryService.SubtractLoyaltyPoints(order.user, order.final_total);
+                    TruDiemThanhVien(donHang.user, donHang.final_total);
                 }
             }
-            else if (oldStatus != "completed" && order_status == "completed" && order.customer_id.HasValue && order.user != null)
+            else if (trangThaiCu != "completed" && trangThaiDon == "completed" && donHang.customer_id.HasValue && donHang.user != null)
             {
-                InventoryService.AddLoyaltyPoints(order.user, order.final_total);
+                CongDiemThanhVien(donHang.user, donHang.final_total);
             }
 
-            long? uid = Session["UserId"] != null ? (long?)Convert.ToInt64(Session["UserId"]) : null;
-            InventoryService.WriteAuditLog(
-                db, Request, uid,
-                Session["UserEmail"] as string,
-                Session["UserRole"] as string,
+            GhiNhatKy(
                 "ADMIN_UPDATE_ORDER_STATUS",
-                string.Format("Admin cập nhật đơn #{0}: {1} -> {2}", order.id, oldStatus, order_status),
-                "Order", order.id.ToString()
+                string.Format("Admin cập nhật đơn #{0}: {1} sang {2}", donHang.id, trangThaiCu, trangThaiDon),
+                "Order",
+                donHang.id.ToString()
             );
 
-            db.SaveChanges();
-            Session["Success"] = "Đã cập nhật trạng thái đơn hàng #" + id + " thành công!";
+            data.SaveChanges();
+            Session["Success"] = "Đã cập nhật trạng thái đơn hàng #" + id + " thành công.";
             return RedirectToAction("ChiTietDonHang", new { id = id });
         }
 
-        // In hóa đơn bán lẻ (UC09)
         public ActionResult InHoaDon(long id)
         {
-            var order = db.orders
-                .Include(o => o.user)
-                .Include(o => o.order_items.Select(oi => oi.product_variants.product))
-                .Include(o => o.order_items.Select(oi => oi.order_item_toppings))
-                .FirstOrDefault(o => o.id == id);
+            var donHang = data.orders
+                .Include(d => d.user)
+                .Include(d => d.order_items.Select(ct => ct.product_variants.product))
+                .Include(d => d.order_items.Select(ct => ct.order_item_toppings))
+                .FirstOrDefault(d => d.id == id);
 
-            if (order == null)
+            if (donHang == null)
             {
-                Session["Error"] = "Không tìm thấy hóa đơn!";
+                Session["Error"] = "Không tìm thấy hóa đơn.";
                 return RedirectToAction("QuanLyDonHang");
             }
 
-            return View(order);
+            return View(donHang);
         }
 
         // ========================================================
@@ -661,106 +843,135 @@ namespace QL_WebBanTraSua.Controllers
         public ActionResult QuanLyTopping()
         {
             ViewBag.ActiveMenu = "Topping";
-            var dsTopping = db.toppings.Include(t => t.ingredient).OrderBy(t => t.id).ToList();
+            var dsTopping = data.toppings.Include(tp => tp.ingredient).OrderBy(tp => tp.id).ToList();
             return View(dsTopping);
         }
 
         public ActionResult ThemTopping()
         {
             ViewBag.ActiveMenu = "Topping";
-            ViewBag.Ingredients = new SelectList(db.ingredients.OrderBy(i => i.name).ToList(), "id", "name");
+            ViewBag.DsNguyenLieu = new SelectList(data.ingredients.OrderBy(nl => nl.name).ToList(), "id", "name");
             return View();
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult ThemTopping(topping tp)
+        public ActionResult ThemTopping(FormCollection fc)
         {
             ViewBag.ActiveMenu = "Topping";
-            if (string.IsNullOrWhiteSpace(tp.name))
+
+            string tenTopping = LayChuoiTuForm(fc, "tenTopping");
+            decimal? giaBan = LaySoTienTuForm(fc, "giaBan");
+            long maNguyenLieu = LayMaTuForm(fc, "maNguyenLieu");
+            double? dinhLuong = LaySoThucTuForm(fc, "dinhLuong");
+            bool hoatDong = LayTrangThaiTuForm(fc, "hoatDong");
+
+            var tpMoi = new topping
             {
-                ModelState.AddModelError("name", "Tên Topping không được để trống!");
+                name = tenTopping,
+                price = giaBan ?? 0,
+                ingredient_id = maNguyenLieu > 0 ? (long?)maNguyenLieu : null,
+                amount_per_serving = dinhLuong,
+                is_active = hoatDong
+            };
+
+            if (string.IsNullOrWhiteSpace(tenTopping))
+            {
+                ModelState.AddModelError("name", "Tên Topping không được để trống.");
             }
 
             if (ModelState.IsValid)
             {
-                tp.created_at = DateTime.Now;
-                tp.updated_at = DateTime.Now;
-                db.toppings.Add(tp);
-                db.SaveChanges();
-                Session["Success"] = "Thêm mới Topping '" + tp.name + "' thành công!";
+                tpMoi.created_at = DateTime.Now;
+                tpMoi.updated_at = DateTime.Now;
+                data.toppings.Add(tpMoi);
+                data.SaveChanges();
+                Session["Success"] = "Thêm mới Topping '" + tpMoi.name + "' thành công.";
                 return RedirectToAction("QuanLyTopping");
             }
 
-            ViewBag.Ingredients = new SelectList(db.ingredients.OrderBy(i => i.name).ToList(), "id", "name", tp.ingredient_id);
-            return View(tp);
+            ViewBag.DsNguyenLieu = new SelectList(data.ingredients.OrderBy(nl => nl.name).ToList(), "id", "name", tpMoi.ingredient_id);
+            return View(tpMoi);
         }
 
         public ActionResult SuaTopping(long id)
         {
             ViewBag.ActiveMenu = "Topping";
-            var tp = db.toppings.Find(id);
+            var tp = data.toppings.Find(id);
             if (tp == null)
             {
-                Session["Error"] = "Không tìm thấy Topping!";
+                Session["Error"] = "Không tìm thấy Topping.";
                 return RedirectToAction("QuanLyTopping");
             }
 
-            ViewBag.Ingredients = new SelectList(db.ingredients.OrderBy(i => i.name).ToList(), "id", "name", tp.ingredient_id);
+            ViewBag.DsNguyenLieu = new SelectList(data.ingredients.OrderBy(nl => nl.name).ToList(), "id", "name", tp.ingredient_id);
             return View(tp);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult SuaTopping(topping tp)
+        public ActionResult SuaTopping(FormCollection fc)
         {
             ViewBag.ActiveMenu = "Topping";
-            var existing = db.toppings.Find(tp.id);
-            if (existing == null)
+            long id = LayMaTuForm(fc, "id");
+            var tpCu = data.toppings.Find(id);
+            if (tpCu == null)
             {
-                Session["Error"] = "Không tìm thấy Topping!";
+                Session["Error"] = "Không tìm thấy Topping.";
                 return RedirectToAction("QuanLyTopping");
             }
 
-            if (string.IsNullOrWhiteSpace(tp.name))
+            string tenTopping = LayChuoiTuForm(fc, "tenTopping");
+            decimal? giaBan = LaySoTienTuForm(fc, "giaBan");
+            long maNguyenLieu = LayMaTuForm(fc, "maNguyenLieu");
+            double? dinhLuong = LaySoThucTuForm(fc, "dinhLuong");
+            bool hoatDong = LayTrangThaiTuForm(fc, "hoatDong");
+
+            if (string.IsNullOrWhiteSpace(tenTopping))
             {
-                ModelState.AddModelError("name", "Tên Topping không được để trống!");
-                ViewBag.Ingredients = new SelectList(db.ingredients.OrderBy(i => i.name).ToList(), "id", "name", tp.ingredient_id);
-                return View(tp);
+                ModelState.AddModelError("name", "Tên Topping không được để trống.");
+                tpCu.name = tenTopping;
+                tpCu.price = giaBan ?? tpCu.price;
+                tpCu.ingredient_id = maNguyenLieu > 0 ? (long?)maNguyenLieu : null;
+                tpCu.amount_per_serving = dinhLuong;
+                tpCu.is_active = hoatDong;
+                ViewBag.DsNguyenLieu = new SelectList(data.ingredients.OrderBy(nl => nl.name).ToList(), "id", "name", tpCu.ingredient_id);
+                return View(tpCu);
             }
 
-            existing.name = tp.name.Trim();
-            existing.price = tp.price;
-            existing.ingredient_id = tp.ingredient_id;
-            existing.amount_per_serving = tp.amount_per_serving;
-            existing.is_active = tp.is_active;
-            existing.updated_at = DateTime.Now;
+            tpCu.name = tenTopping;
+            tpCu.price = giaBan ?? 0;
+            tpCu.ingredient_id = maNguyenLieu > 0 ? (long?)maNguyenLieu : null;
+            tpCu.amount_per_serving = dinhLuong;
+            tpCu.is_active = hoatDong;
+            tpCu.updated_at = DateTime.Now;
 
-            db.SaveChanges();
-            Session["Success"] = "Cập nhật Topping thành công!";
+            data.SaveChanges();
+            Session["Success"] = "Cập nhật Topping thành công.";
             return RedirectToAction("QuanLyTopping");
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult XoaTopping(long id)
+        public ActionResult XoaTopping(FormCollection fc)
         {
-            var tp = db.toppings.Find(id);
+            long id = LayMaTuForm(fc, "id");
+            var tp = data.toppings.Find(id);
             if (tp != null)
             {
-                bool hasOrders = db.order_item_toppings.Any(oit => oit.topping_id == id);
-                if (hasOrders)
+                bool daCoTrongDon = data.order_item_toppings.Any(ct => ct.topping_id == id);
+                if (daCoTrongDon)
                 {
                     tp.is_active = false;
                     tp.updated_at = DateTime.Now;
-                    db.SaveChanges();
-                    Session["Error"] = "Topping đã được khách đặt trong các đơn hàng, đã chuyển sang trạng thái TẠM ẨN!";
+                    data.SaveChanges();
+                    Session["Error"] = "Topping đã có trong đơn hàng trước đây nên được chuyển sang tạm ẩn.";
                 }
                 else
                 {
-                    db.toppings.Remove(tp);
-                    db.SaveChanges();
-                    Session["Success"] = "Đã xóa Topping '" + tp.name + "' thành công!";
+                    data.toppings.Remove(tp);
+                    data.SaveChanges();
+                    Session["Success"] = "Đã xóa Topping '" + tp.name + "' thành công.";
                 }
             }
             return RedirectToAction("QuanLyTopping");
@@ -768,55 +979,55 @@ namespace QL_WebBanTraSua.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult ToggleTrangThaiTopping(long id)
+        public ActionResult DoiTrangThaiTopping(FormCollection fc)
         {
-            var tp = db.toppings.Find(id);
+            long id = LayMaTuForm(fc, "id");
+            var tp = data.toppings.Find(id);
             if (tp != null)
             {
                 tp.is_active = !tp.is_active;
                 tp.updated_at = DateTime.Now;
-                db.SaveChanges();
+                data.SaveChanges();
                 Session["Success"] = "Đã đổi trạng thái Topping: " + tp.name;
             }
             return RedirectToAction("QuanLyTopping");
         }
 
         // ========================================================
-        // 6. QUẢN LÝ KHO NGUYÊN LIỆU (UC05, UC07, UC10)
+        // 6. QUẢN LÝ KHO NGUYÊN LIỆU
         // ========================================================
-        public ActionResult QuanLyKho(string search, string filterStock)
+        public ActionResult QuanLyKho(string tuKhoa, string locTon)
         {
             ViewBag.ActiveMenu = "Kho";
 
-            var query = db.ingredients.AsQueryable();
+            var truyVan = data.ingredients.AsQueryable();
 
-            if (!string.IsNullOrEmpty(search))
+            if (!string.IsNullOrEmpty(tuKhoa))
             {
-                string s = search.Trim().ToLower();
-                query = query.Where(i => i.name.ToLower().Contains(s));
+                string tim = tuKhoa.Trim().ToLower();
+                truyVan = truyVan.Where(nl => nl.name.ToLower().Contains(tim));
             }
 
-            if (filterStock == "low")
+            if (locTon == "low")
             {
-                query = query.Where(i => i.stock_quantity <= i.min_stock);
+                truyVan = truyVan.Where(nl => nl.stock_quantity <= nl.min_stock);
             }
-            else if (filterStock == "out")
+            else if (locTon == "out")
             {
-                query = query.Where(i => i.stock_quantity <= 0);
+                truyVan = truyVan.Where(nl => nl.stock_quantity <= 0);
             }
 
-            var dsNguyenLieu = query.OrderBy(i => i.stock_quantity).ToList();
+            var dsNguyenLieu = truyVan.OrderBy(nl => nl.stock_quantity).ToList();
 
-            // Lịch sử giao dịch kho gần nhất
-            var recentTransactions = db.inventory_transactions
-                .Include(t => t.ingredient)
-                .OrderByDescending(t => t.created_at)
+            var dsGiaoDichGanDay = data.inventory_transactions
+                .Include(gd => gd.ingredient)
+                .OrderByDescending(gd => gd.created_at)
                 .Take(10)
                 .ToList();
 
-            ViewBag.RecentTransactions = recentTransactions;
-            ViewBag.Search = search;
-            ViewBag.FilterStock = filterStock;
+            ViewBag.DsGiaoDichKho = dsGiaoDichGanDay;
+            ViewBag.TuKhoa = tuKhoa;
+            ViewBag.LocTon = locTon;
 
             return View(dsNguyenLieu);
         }
@@ -829,114 +1040,142 @@ namespace QL_WebBanTraSua.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult ThemNguyenLieu(ingredient ng)
+        public ActionResult ThemNguyenLieu(FormCollection fc)
         {
             ViewBag.ActiveMenu = "Kho";
-            if (string.IsNullOrWhiteSpace(ng.name))
+
+            string tenNguyenLieu = LayChuoiTuForm(fc, "tenNguyenLieu");
+            string donVi = LayChuoiTuForm(fc, "donVi");
+            string vaiTroTieuThu = LayChuoiTuForm(fc, "vaiTroTieuThu");
+            double tonBanDau = LaySoThucTuForm(fc, "tonBanDau") ?? 0;
+            double nguongAnToan = LaySoThucTuForm(fc, "nguongAnToan") ?? 0;
+
+            var nlMoi = new ingredient
             {
-                ModelState.AddModelError("name", "Tên nguyên liệu không được để trống!");
+                name = tenNguyenLieu,
+                unit = donVi,
+                consumption_role = string.IsNullOrEmpty(vaiTroTieuThu) ? "normal" : vaiTroTieuThu,
+                stock_quantity = tonBanDau,
+                min_stock = nguongAnToan
+            };
+
+            if (string.IsNullOrWhiteSpace(tenNguyenLieu))
+            {
+                ModelState.AddModelError("name", "Tên nguyên liệu không được để trống.");
             }
-            if (string.IsNullOrWhiteSpace(ng.unit))
+            if (string.IsNullOrWhiteSpace(donVi))
             {
-                ModelState.AddModelError("unit", "Đơn vị tính không được để trống!");
+                ModelState.AddModelError("unit", "Đơn vị tính không được để trống.");
             }
 
             if (ModelState.IsValid)
             {
-                ng.created_at = DateTime.Now;
-                ng.updated_at = DateTime.Now;
-                if (string.IsNullOrEmpty(ng.consumption_role)) ng.consumption_role = "normal";
-
-                db.ingredients.Add(ng);
-                db.SaveChanges();
-                Session["Success"] = "Thêm mới nguyên liệu '" + ng.name + "' thành công!";
+                nlMoi.created_at = DateTime.Now;
+                nlMoi.updated_at = DateTime.Now;
+                data.ingredients.Add(nlMoi);
+                data.SaveChanges();
+                Session["Success"] = "Thêm mới nguyên liệu '" + nlMoi.name + "' thành công.";
                 return RedirectToAction("QuanLyKho");
             }
-            return View(ng);
+
+            return View(nlMoi);
         }
 
         public ActionResult SuaNguyenLieu(long id)
         {
             ViewBag.ActiveMenu = "Kho";
-            var ng = db.ingredients.Find(id);
-            if (ng == null)
+            var nl = data.ingredients.Find(id);
+            if (nl == null)
             {
-                Session["Error"] = "Không tìm thấy nguyên liệu!";
+                Session["Error"] = "Không tìm thấy nguyên liệu.";
                 return RedirectToAction("QuanLyKho");
             }
-            return View(ng);
+            return View(nl);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult SuaNguyenLieu(ingredient ng)
+        public ActionResult SuaNguyenLieu(FormCollection fc)
         {
             ViewBag.ActiveMenu = "Kho";
-            var existing = db.ingredients.Find(ng.id);
-            if (existing == null)
+            long id = LayMaTuForm(fc, "id");
+            var nlCu = data.ingredients.Find(id);
+            if (nlCu == null)
             {
-                Session["Error"] = "Không tìm thấy nguyên liệu!";
+                Session["Error"] = "Không tìm thấy nguyên liệu.";
                 return RedirectToAction("QuanLyKho");
             }
 
-            if (string.IsNullOrWhiteSpace(ng.name) || string.IsNullOrWhiteSpace(ng.unit))
+            string tenNguyenLieu = LayChuoiTuForm(fc, "tenNguyenLieu");
+            string donVi = LayChuoiTuForm(fc, "donVi");
+            string vaiTroTieuThu = LayChuoiTuForm(fc, "vaiTroTieuThu");
+            double nguongAnToan = LaySoThucTuForm(fc, "nguongAnToan") ?? nlCu.min_stock;
+
+            if (string.IsNullOrWhiteSpace(tenNguyenLieu) || string.IsNullOrWhiteSpace(donVi))
             {
-                Session["Error"] = "Vui lòng nhập đầy đủ tên và đơn vị tính!";
-                return View(ng);
+                Session["Error"] = "Vui lòng nhập đầy đủ tên và đơn vị tính.";
+                nlCu.name = tenNguyenLieu;
+                nlCu.unit = donVi;
+                nlCu.min_stock = nguongAnToan;
+                return View(nlCu);
             }
 
-            existing.name = ng.name.Trim();
-            existing.unit = ng.unit.Trim();
-            existing.min_stock = ng.min_stock;
-            existing.consumption_role = string.IsNullOrEmpty(ng.consumption_role) ? "normal" : ng.consumption_role;
-            existing.updated_at = DateTime.Now;
+            nlCu.name = tenNguyenLieu;
+            nlCu.unit = donVi;
+            nlCu.min_stock = nguongAnToan;
+            nlCu.consumption_role = string.IsNullOrEmpty(vaiTroTieuThu) ? "normal" : vaiTroTieuThu;
+            nlCu.updated_at = DateTime.Now;
 
-            db.SaveChanges();
-            Session["Success"] = "Cập nhật nguyên liệu thành công!";
+            data.SaveChanges();
+            Session["Success"] = "Cập nhật nguyên liệu thành công.";
             return RedirectToAction("QuanLyKho");
         }
 
-        // Nhập kho thêm số lượng (UC07)
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult NhapKho(long ingredient_id, double quantity, decimal? unit_cost, string note)
+        public ActionResult NhapKho(FormCollection fc)
         {
-            var ng = db.ingredients.Find(ingredient_id);
-            if (ng != null && quantity > 0)
+            long maNguyenLieu = LayMaTuForm(fc, "maNguyenLieu");
+            double soLuong = LaySoThucTuForm(fc, "soLuong") ?? 0;
+            decimal? donGia = LaySoTienTuForm(fc, "donGia");
+            string ghiChu = LayChuoiTuForm(fc, "ghiChu");
+
+            var nl = data.ingredients.Find(maNguyenLieu);
+            if (nl != null && soLuong > 0)
             {
-                ng.stock_quantity += quantity;
-                ng.updated_at = DateTime.Now;
+                nl.stock_quantity += soLuong;
+                nl.updated_at = DateTime.Now;
 
-                decimal totalCost = (decimal)quantity * (unit_cost ?? 0);
+                decimal tongTien = (decimal)soLuong * (donGia ?? 0);
 
-                db.inventory_transactions.Add(new inventory_transactions
+                data.inventory_transactions.Add(new inventory_transactions
                 {
-                    ingredient_id = ingredient_id,
-                    quantity_changed = quantity,
-                    unit_cost = unit_cost,
-                    total_cost = totalCost,
+                    ingredient_id = maNguyenLieu,
+                    quantity_changed = soLuong,
+                    unit_cost = donGia,
+                    total_cost = tongTien,
                     transaction_type = "import_manual",
-                    note = string.IsNullOrEmpty(note) ? "Nhập kho thủ công định lượng" : note,
+                    note = string.IsNullOrEmpty(ghiChu) ? "Nhập kho thủ công định lượng" : ghiChu,
                     created_at = DateTime.Now
                 });
 
-                db.SaveChanges();
-                Session["Success"] = "Nhập thêm " + quantity + " " + ng.unit + " cho '" + ng.name + "' thành công!";
+                data.SaveChanges();
+                Session["Success"] = "Nhập thêm " + soLuong + " " + nl.unit + " cho '" + nl.name + "' thành công.";
             }
             else
             {
-                Session["Error"] = "Số lượng nhập kho phải lớn hơn 0!";
+                Session["Error"] = "Số lượng nhập kho phải lớn hơn 0.";
             }
             return RedirectToAction("QuanLyKho");
         }
 
         // ========================================================
-        // 7. QUẢN LÝ KHUYẾN MÃI (VOUCHER) (UC08)
+        // 7. QUẢN LÝ KHUYẾN MÃI (VOUCHER)
         // ========================================================
         public ActionResult QuanLyVoucher()
         {
             ViewBag.ActiveMenu = "Voucher";
-            var dsVoucher = db.vouchers.OrderByDescending(v => v.id).ToList();
+            var dsVoucher = data.vouchers.OrderByDescending(v => v.id).ToList();
             return View(dsVoucher);
         }
 
@@ -948,50 +1187,77 @@ namespace QL_WebBanTraSua.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult ThemVoucher(voucher vc)
+        public ActionResult ThemVoucher(FormCollection fc)
         {
             ViewBag.ActiveMenu = "Voucher";
 
-            if (string.IsNullOrWhiteSpace(vc.code))
+            string maCode = LayChuoiTuForm(fc, "maCode").ToUpper();
+            string tenChuongTrinh = LayChuoiTuForm(fc, "tenChuongTrinh");
+            string loaiGiam = LayChuoiTuForm(fc, "loaiGiam");
+            int giaTriGiam = LaySoNguyenTuForm(fc, "giaTriGiam") ?? 0;
+            int? giamToiDa = LaySoNguyenTuForm(fc, "giamToiDa");
+            int donToiThieu = LaySoNguyenTuForm(fc, "donToiThieu") ?? 0;
+            string hangYeuCau = LayChuoiTuForm(fc, "hangYeuCau");
+            int? gioiHanLuot = LaySoNguyenTuForm(fc, "gioiHanLuot");
+            bool hoatDong = LayTrangThaiTuForm(fc, "hoatDong");
+
+            DateTime? hanDung = null;
+            DateTime ngayDocDuoc;
+            if (DateTime.TryParse(LayChuoiTuForm(fc, "hanDung"), out ngayDocDuoc))
             {
-                ModelState.AddModelError("code", "Mã voucher không được để trống!");
-            }
-            else
-            {
-                vc.code = vc.code.Trim().ToUpper();
-                if (db.vouchers.Any(v => v.code == vc.code))
-                {
-                    ModelState.AddModelError("code", "Mã voucher này đã tồn tại trong hệ thống!");
-                }
+                hanDung = ngayDocDuoc;
             }
 
-            if (string.IsNullOrWhiteSpace(vc.name))
+            var vcMoi = new voucher
             {
-                ModelState.AddModelError("name", "Tên chương trình khuyến mãi không được để trống!");
+                code = maCode,
+                name = tenChuongTrinh,
+                discount_type = string.IsNullOrEmpty(loaiGiam) ? "percent" : loaiGiam,
+                discount_value = giaTriGiam,
+                max_discount = giamToiDa,
+                min_order_value = donToiThieu,
+                required_tier = string.IsNullOrEmpty(hangYeuCau) ? null : hangYeuCau,
+                usage_limit = gioiHanLuot,
+                expires_at = hanDung,
+                is_active = hoatDong
+            };
+
+            if (string.IsNullOrWhiteSpace(maCode))
+            {
+                ModelState.AddModelError("code", "Mã voucher không được để trống.");
+            }
+            else if (data.vouchers.Any(v => v.code == maCode))
+            {
+                ModelState.AddModelError("code", "Mã voucher này đã tồn tại trong hệ thống.");
+            }
+
+            if (string.IsNullOrWhiteSpace(tenChuongTrinh))
+            {
+                ModelState.AddModelError("name", "Tên chương trình khuyến mãi không được để trống.");
             }
 
             if (ModelState.IsValid)
             {
-                vc.used_count = 0;
-                vc.created_at = DateTime.Now;
-                vc.updated_at = DateTime.Now;
+                vcMoi.used_count = 0;
+                vcMoi.created_at = DateTime.Now;
+                vcMoi.updated_at = DateTime.Now;
 
-                db.vouchers.Add(vc);
-                db.SaveChanges();
-                Session["Success"] = "Tạo mã voucher mới '" + vc.code + "' thành công!";
+                data.vouchers.Add(vcMoi);
+                data.SaveChanges();
+                Session["Success"] = "Tạo mã voucher mới '" + vcMoi.code + "' thành công.";
                 return RedirectToAction("QuanLyVoucher");
             }
 
-            return View(vc);
+            return View(vcMoi);
         }
 
         public ActionResult SuaVoucher(long id)
         {
             ViewBag.ActiveMenu = "Voucher";
-            var vc = db.vouchers.Find(id);
+            var vc = data.vouchers.Find(id);
             if (vc == null)
             {
-                Session["Error"] = "Không tìm thấy voucher!";
+                Session["Error"] = "Không tìm thấy voucher.";
                 return RedirectToAction("QuanLyVoucher");
             }
             return View(vc);
@@ -999,62 +1265,82 @@ namespace QL_WebBanTraSua.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult SuaVoucher(voucher vc)
+        public ActionResult SuaVoucher(FormCollection fc)
         {
             ViewBag.ActiveMenu = "Voucher";
-            var existing = db.vouchers.Find(vc.id);
-            if (existing == null)
+            long id = LayMaTuForm(fc, "id");
+            var vcCu = data.vouchers.Find(id);
+            if (vcCu == null)
             {
-                Session["Error"] = "Không tìm thấy voucher!";
+                Session["Error"] = "Không tìm thấy voucher.";
                 return RedirectToAction("QuanLyVoucher");
             }
 
-            if (string.IsNullOrWhiteSpace(vc.name))
+            string tenChuongTrinh = LayChuoiTuForm(fc, "tenChuongTrinh");
+            string loaiGiam = LayChuoiTuForm(fc, "loaiGiam");
+            int giaTriGiam = LaySoNguyenTuForm(fc, "giaTriGiam") ?? 0;
+            int? giamToiDa = LaySoNguyenTuForm(fc, "giamToiDa");
+            int donToiThieu = LaySoNguyenTuForm(fc, "donToiThieu") ?? 0;
+            string hangYeuCau = LayChuoiTuForm(fc, "hangYeuCau");
+            int? gioiHanLuot = LaySoNguyenTuForm(fc, "gioiHanLuot");
+            bool hoatDong = LayTrangThaiTuForm(fc, "hoatDong");
+
+            DateTime? hanDung = null;
+            DateTime ngayDocDuoc;
+            if (DateTime.TryParse(LayChuoiTuForm(fc, "hanDung"), out ngayDocDuoc))
             {
-                ModelState.AddModelError("name", "Tên chương trình không được để trống!");
-                return View(vc);
+                hanDung = ngayDocDuoc;
             }
 
-            existing.name = vc.name.Trim();
-            existing.discount_type = vc.discount_type;
-            existing.discount_value = vc.discount_value;
-            existing.max_discount = vc.max_discount;
-            existing.min_order_value = vc.min_order_value;
-            existing.required_tier = vc.required_tier;
-            existing.usage_limit = vc.usage_limit;
-            existing.expires_at = vc.expires_at;
-            existing.is_active = vc.is_active;
-            existing.updated_at = DateTime.Now;
+            if (string.IsNullOrWhiteSpace(tenChuongTrinh))
+            {
+                ModelState.AddModelError("name", "Tên chương trình không được để trống.");
+                vcCu.name = tenChuongTrinh;
+                return View(vcCu);
+            }
 
-            db.SaveChanges();
-            Session["Success"] = "Cập nhật mã voucher '" + existing.code + "' thành công!";
+            vcCu.name = tenChuongTrinh;
+            vcCu.discount_type = string.IsNullOrEmpty(loaiGiam) ? "percent" : loaiGiam;
+            vcCu.discount_value = giaTriGiam;
+            vcCu.max_discount = giamToiDa;
+            vcCu.min_order_value = donToiThieu;
+            vcCu.required_tier = string.IsNullOrEmpty(hangYeuCau) ? null : hangYeuCau;
+            vcCu.usage_limit = gioiHanLuot;
+            vcCu.expires_at = hanDung;
+            vcCu.is_active = hoatDong;
+            vcCu.updated_at = DateTime.Now;
+
+            data.SaveChanges();
+            Session["Success"] = "Cập nhật mã voucher '" + vcCu.code + "' thành công.";
             return RedirectToAction("QuanLyVoucher");
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult XoaVoucher(long id)
+        public ActionResult XoaVoucher(FormCollection fc)
         {
-            var vc = db.vouchers.Find(id);
+            long id = LayMaTuForm(fc, "id");
+            var vc = data.vouchers.Find(id);
             if (vc != null)
             {
-                db.vouchers.Remove(vc);
-                db.SaveChanges();
-                Session["Success"] = "Xóa mã voucher thành công!";
+                data.vouchers.Remove(vc);
+                data.SaveChanges();
+                Session["Success"] = "Xóa mã voucher thành công.";
             }
             return RedirectToAction("QuanLyVoucher");
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult ToggleTrangThaiVoucher(long id)
+        public ActionResult DoiTrangThaiVoucher(FormCollection fc)
         {
-            var vc = db.vouchers.Find(id);
+            long id = LayMaTuForm(fc, "id");
+            var vc = data.vouchers.Find(id);
             if (vc != null)
             {
                 vc.is_active = !vc.is_active;
                 vc.updated_at = DateTime.Now;
-                db.SaveChanges();
+                data.SaveChanges();
                 Session["Success"] = "Đã đổi trạng thái mã voucher: " + vc.code;
             }
             return RedirectToAction("QuanLyVoucher");
@@ -1063,29 +1349,29 @@ namespace QL_WebBanTraSua.Controllers
         // ========================================================
         // 8. QUẢN LÝ NGƯỜI DÙNG & NHÂN VIÊN
         // ========================================================
-        public ActionResult QuanLyNguoiDung(string role, string search)
+        public ActionResult QuanLyNguoiDung(string vaiTro, string tuKhoa)
         {
             ViewBag.ActiveMenu = "NguoiDung";
 
-            var query = db.users.AsQueryable();
+            var truyVan = data.users.AsQueryable();
 
-            if (!string.IsNullOrEmpty(role))
+            if (!string.IsNullOrEmpty(vaiTro))
             {
-                query = query.Where(u => u.role == role);
+                truyVan = truyVan.Where(nd => nd.role == vaiTro);
             }
 
-            if (!string.IsNullOrEmpty(search))
+            if (!string.IsNullOrEmpty(tuKhoa))
             {
-                string s = search.Trim().ToLower();
-                query = query.Where(u => u.name.ToLower().Contains(s) || u.email.ToLower().Contains(s) || u.phone.Contains(s));
+                string tim = tuKhoa.Trim().ToLower();
+                truyVan = truyVan.Where(nd => nd.name.ToLower().Contains(tim) || nd.email.ToLower().Contains(tim) || nd.phone.Contains(tim));
             }
 
-            var dsUsers = query.OrderByDescending(u => u.id).ToList();
+            var dsNguoiDung = truyVan.OrderByDescending(nd => nd.id).ToList();
 
-            ViewBag.CurrentRole = role;
-            ViewBag.Search = search;
+            ViewBag.VaiTroHienTai = vaiTro;
+            ViewBag.TuKhoa = tuKhoa;
 
-            return View(dsUsers);
+            return View(dsNguoiDung);
         }
 
         public ActionResult ThemNhanVien()
@@ -1096,135 +1382,163 @@ namespace QL_WebBanTraSua.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult ThemNhanVien(user u)
+        public ActionResult ThemNhanVien(FormCollection fc)
         {
             ViewBag.ActiveMenu = "NguoiDung";
 
-            if (string.IsNullOrWhiteSpace(u.email))
+            string hoTen = LayChuoiTuForm(fc, "hoTen");
+            string email = LayChuoiTuForm(fc, "email");
+            string matKhau = fc["matKhau"] ?? "";
+            string soDienThoai = LayChuoiTuForm(fc, "soDienThoai");
+            string vaiTro = LayChuoiTuForm(fc, "vaiTro");
+
+            var ndMoi = new user
             {
-                ModelState.AddModelError("email", "Email không được để trống!");
+                name = hoTen,
+                email = email,
+                password = matKhau,
+                phone = soDienThoai,
+                role = string.IsNullOrEmpty(vaiTro) ? "pos" : vaiTro
+            };
+
+            if (string.IsNullOrWhiteSpace(hoTen))
+            {
+                ModelState.AddModelError("name", "Họ và tên không được để trống.");
             }
-            else if (db.users.Any(x => x.email == u.email.Trim()))
+            if (string.IsNullOrWhiteSpace(email))
             {
-                ModelState.AddModelError("email", "Email này đã được sử dụng!");
+                ModelState.AddModelError("email", "Email không được để trống.");
+            }
+            else if (data.users.Any(x => x.email == email))
+            {
+                ModelState.AddModelError("email", "Email này đã được sử dụng.");
             }
 
-            if (string.IsNullOrWhiteSpace(u.password))
+            if (string.IsNullOrWhiteSpace(matKhau))
             {
-                ModelState.AddModelError("password", "Mật khẩu không được để trống!");
+                ModelState.AddModelError("password", "Mật khẩu không được để trống.");
             }
 
             if (ModelState.IsValid)
             {
-                u.email = u.email.Trim();
-                u.name = u.name.Trim();
-                u.status = true;
-                u.points = 0;
-                u.tier = "Đồng";
-                u.created_at = DateTime.Now;
-                u.updated_at = DateTime.Now;
+                ndMoi.status = true;
+                ndMoi.points = 0;
+                ndMoi.tier = "Đồng";
+                ndMoi.created_at = DateTime.Now;
+                ndMoi.updated_at = DateTime.Now;
 
-                db.users.Add(u);
-                db.SaveChanges();
-                Session["Success"] = "Tạo tài khoản nhân sự '" + u.name + "' (" + u.role + ") thành công!";
-                return RedirectToAction("QuanLyNguoiDung", new { role = u.role });
+                data.users.Add(ndMoi);
+                data.SaveChanges();
+                Session["Success"] = "Tạo tài khoản nhân sự '" + ndMoi.name + "' thành công.";
+                return RedirectToAction("QuanLyNguoiDung", new { vaiTro = ndMoi.role });
             }
 
-            return View(u);
+            return View(ndMoi);
         }
 
         public ActionResult SuaNguoiDung(long id)
         {
             ViewBag.ActiveMenu = "NguoiDung";
-            var u = db.users.Find(id);
-            if (u == null)
+            var nd = data.users.Find(id);
+            if (nd == null)
             {
-                Session["Error"] = "Không tìm thấy người dùng!";
+                Session["Error"] = "Không tìm thấy người dùng.";
                 return RedirectToAction("QuanLyNguoiDung");
             }
-            return View(u);
+            return View(nd);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult SuaNguoiDung(user u, string new_password)
+        public ActionResult SuaNguoiDung(FormCollection fc)
         {
             ViewBag.ActiveMenu = "NguoiDung";
-            var existing = db.users.Find(u.id);
-            if (existing == null)
+            long id = LayMaTuForm(fc, "id");
+            var ndCu = data.users.Find(id);
+            if (ndCu == null)
             {
-                Session["Error"] = "Không tìm thấy người dùng!";
+                Session["Error"] = "Không tìm thấy người dùng.";
                 return RedirectToAction("QuanLyNguoiDung");
             }
 
-            if (string.IsNullOrWhiteSpace(u.name))
+            string hoTen = LayChuoiTuForm(fc, "hoTen");
+            string soDienThoai = LayChuoiTuForm(fc, "soDienThoai");
+            string matKhauMoi = fc["matKhauMoi"] ?? "";
+            string vaiTro = LayChuoiTuForm(fc, "vaiTro");
+            string hang = LayChuoiTuForm(fc, "hangThanhVien");
+            int? soDiem = LaySoNguyenTuForm(fc, "diemTichLuy");
+            bool hoatDong = LayTrangThaiTuForm(fc, "hoatDong");
+
+            if (string.IsNullOrWhiteSpace(hoTen))
             {
-                ModelState.AddModelError("name", "Họ tên không được để trống!");
-                return View(u);
+                ModelState.AddModelError("name", "Họ tên không được để trống.");
+                ndCu.name = hoTen;
+                return View(ndCu);
             }
 
-            existing.name = u.name.Trim();
-            existing.phone = u.phone;
-            existing.role = u.role;
-            existing.status = u.status;
-            existing.points = u.points;
-            if (!string.IsNullOrEmpty(u.tier)) existing.tier = u.tier;
-            existing.updated_at = DateTime.Now;
+            ndCu.name = hoTen;
+            ndCu.phone = soDienThoai;
+            if (!string.IsNullOrEmpty(vaiTro)) ndCu.role = vaiTro;
+            ndCu.status = hoatDong;
+            if (soDiem.HasValue) ndCu.points = soDiem.Value;
+            if (!string.IsNullOrEmpty(hang)) ndCu.tier = hang;
+            ndCu.updated_at = DateTime.Now;
 
-            if (!string.IsNullOrWhiteSpace(new_password))
+            if (!string.IsNullOrWhiteSpace(matKhauMoi))
             {
-                existing.password = new_password; // Hoặc băm nếu có cơ chế hash
+                ndCu.password = matKhauMoi;
             }
 
-            db.SaveChanges();
-            Session["Success"] = "Cập nhật thông tin tài khoản '" + existing.name + "' thành công!";
+            data.SaveChanges();
+            Session["Success"] = "Cập nhật thông tin tài khoản '" + ndCu.name + "' thành công.";
             return RedirectToAction("QuanLyNguoiDung");
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult ToggleTrangThaiNguoiDung(long id)
+        public ActionResult DoiTrangThaiNguoiDung(FormCollection fc)
         {
-            var u = db.users.Find(id);
-            if (u != null)
+            long id = LayMaTuForm(fc, "id");
+            var nd = data.users.Find(id);
+            if (nd != null)
             {
-                u.status = !u.status;
-                u.updated_at = DateTime.Now;
-                db.SaveChanges();
-                Session["Success"] = (u.status ? "Đã mở khóa tài khoản: " : "Đã khóa tài khoản: ") + u.name;
+                nd.status = !nd.status;
+                nd.updated_at = DateTime.Now;
+                data.SaveChanges();
+                Session["Success"] = (nd.status ? "Đã mở khóa tài khoản: " : "Đã khóa tài khoản: ") + nd.name;
             }
             return RedirectToAction("QuanLyNguoiDung");
         }
 
         // ========================================================
-        // 9. NHẬT KÝ KIỂM TOÁN HỆ THỐNG (AUDIT LOGS)
+        // 9. NHẬT KÝ HỆ THỐNG (AUDIT LOGS)
         // ========================================================
-        public ActionResult NhatKyHeThong(string actionFilter, string search)
+        public ActionResult NhatKyHeThong(string nhomSuKien, string tuKhoa)
         {
             ViewBag.ActiveMenu = "NhatKy";
-            ViewBag.ActionFilter = actionFilter;
-            ViewBag.Search = search;
+            ViewBag.NhomSuKien = nhomSuKien;
+            ViewBag.TuKhoa = tuKhoa;
 
-            var query = db.audit_logs.Include(a => a.user).AsQueryable();
+            var truyVan = data.audit_logs.Include(nk => nk.user).AsQueryable();
 
-            if (!string.IsNullOrWhiteSpace(actionFilter))
+            if (!string.IsNullOrWhiteSpace(nhomSuKien))
             {
-                string af = actionFilter.Trim().ToUpper();
-                query = query.Where(a => a.action != null && a.action.ToUpper().StartsWith(af));
+                string maNhom = nhomSuKien.Trim().ToUpper();
+                truyVan = truyVan.Where(nk => nk.action != null && nk.action.ToUpper().StartsWith(maNhom));
             }
 
-            if (!string.IsNullOrWhiteSpace(search))
+            if (!string.IsNullOrWhiteSpace(tuKhoa))
             {
-                string s = search.Trim().ToLower();
-                query = query.Where(a =>
-                    (a.user_email != null && a.user_email.ToLower().Contains(s)) ||
-                    (a.description != null && a.description.ToLower().Contains(s)) ||
-                    (a.action != null && a.action.ToLower().Contains(s)) ||
-                    (a.target_id != null && a.target_id.Contains(s)));
+                string tim = tuKhoa.Trim().ToLower();
+                truyVan = truyVan.Where(nk =>
+                    (nk.user_email != null && nk.user_email.ToLower().Contains(tim)) ||
+                    (nk.description != null && nk.description.ToLower().Contains(tim)) ||
+                    (nk.action != null && nk.action.ToLower().Contains(tim)) ||
+                    (nk.target_id != null && nk.target_id.Contains(tim)));
             }
 
-            var logs = query.OrderByDescending(a => a.id).Take(150).ToList();
-            return View(logs);
+            var dsNhatKy = truyVan.OrderByDescending(nk => nk.id).Take(150).ToList();
+            return View(dsNhatKy);
         }
     }
 }

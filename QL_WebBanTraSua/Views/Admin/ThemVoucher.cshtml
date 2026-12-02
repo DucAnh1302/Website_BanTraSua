@@ -6,12 +6,12 @@
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h3 class="fw-bold mb-1">➕ Tạo Mã Voucher Giảm Giá Mới</h3>
+        <h3 class="fw-bold mb-1">Tạo Mã Voucher Giảm Giá Mới</h3>
         <p class="text-muted small mb-0">Thiết lập chương trình khuyến mãi, điều kiện áp dụng và thời gian hiệu lực</p>
     </div>
     <div>
         <a href="/Admin/QuanLyVoucher" class="btn btn-outline-secondary">
-            &larr; Quay lại danh sách
+            Quay lại danh sách
         </a>
     </div>
 </div>
@@ -27,12 +27,12 @@
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
                             <label class="form-label fw-bold">Mã Voucher (Code) <span class="text-danger">*</span></label>
-                            <input type="text" name="code" class="form-control text-uppercase fw-bold" required placeholder="VÍ DỤ: BANMOI20, FREESHIP..." />
+                            <input type="text" name="maCode" class="form-control text-uppercase fw-bold" required placeholder="VÍ DỤ: BANMOI20, FREESHIP..." value="@(Model != null ? Model.code : "")" />
                             @Html.ValidationMessage("code", "", new { @class = "text-danger small" })
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-bold">Tên chương trình ưu đãi <span class="text-danger">*</span></label>
-                            <input type="text" name="name" class="form-control" required placeholder="Ưu đãi chào bạn mới, Giảm giá cuối tuần..." />
+                            <input type="text" name="tenChuongTrinh" class="form-control" required placeholder="Ưu đãi chào bạn mới, Giảm giá cuối tuần..." value="@(Model != null ? Model.name : "")" />
                             @Html.ValidationMessage("name", "", new { @class = "text-danger small" })
                         </div>
                     </div>
@@ -40,32 +40,32 @@
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
                             <label class="form-label fw-bold">Loại hình giảm giá</label>
-                            <select name="discount_type" class="form-select">
+                            <select name="loaiGiam" class="form-select">
                                 <option value="percent">Phần trăm (%)</option>
                                 <option value="fixed">Số tiền cố định (VNĐ)</option>
                             </select>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-bold">Giá trị giảm <span class="text-danger">*</span></label>
-                            <input type="number" name="discount_value" class="form-control" required placeholder="20 (% hoặc VNĐ)" min="1" />
+                            <input type="number" name="giaTriGiam" class="form-control" required placeholder="20 (% hoặc VNĐ)" min="1" value="@(Model != null && Model.discount_value > 0 ? Model.discount_value.ToString() : "")" />
                         </div>
                     </div>
 
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
                             <label class="form-label fw-bold">Mức giảm tối đa (VNĐ)</label>
-                            <input type="number" name="max_discount" class="form-control" placeholder="Để trống nếu không giới hạn" min="0" step="1000" />
+                            <input type="number" name="giamToiDa" class="form-control" placeholder="Để trống nếu không giới hạn" min="0" step="1000" />
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-bold">Giá trị đơn hàng tối thiểu (VNĐ)</label>
-                            <input type="number" name="min_order_value" class="form-control" value="0" min="0" step="1000" />
+                            <input type="number" name="donToiThieu" class="form-control" value="0" min="0" step="1000" />
                         </div>
                     </div>
 
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
                             <label class="form-label fw-bold">Hạng hội viên áp dụng</label>
-                            <select name="required_tier" class="form-select">
+                            <select name="hangYeuCau" class="form-select">
                                 <option value="">Tất cả khách hàng (Không yêu cầu)</option>
                                 <option value="Đồng">Chỉ từ hạng Đồng</option>
                                 <option value="Bạc">Chỉ từ hạng Bạc</option>
@@ -75,20 +75,20 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-bold">Tổng lượt sử dụng tối đa</label>
-                            <input type="number" name="usage_limit" class="form-control" placeholder="Để trống nếu không giới hạn" min="1" />
+                            <input type="number" name="gioiHanLuot" class="form-control" placeholder="Để trống nếu không giới hạn" min="1" />
                         </div>
                     </div>
 
                     <div class="row g-3 mb-4">
                         <div class="col-md-6">
                             <label class="form-label fw-bold">Ngày hết hạn</label>
-                            <input type="datetime-local" name="expires_at" class="form-control" />
+                            <input type="datetime-local" name="hanDung" class="form-control" />
                             <div class="form-text small">Để trống nếu mã có hiệu lực vĩnh viễn.</div>
                         </div>
                         <div class="col-md-6 d-flex align-items-center">
                             <div class="form-check form-switch mt-3">
-                                <input class="form-check-input" type="checkbox" name="is_active" value="true" checked id="vcActiveSwitch">
-                                <input type="hidden" name="is_active" value="false" />
+                                <input class="form-check-input" type="checkbox" name="hoatDong" value="true" checked id="vcActiveSwitch">
+                                <input type="hidden" name="hoatDong" value="false" />
                                 <label class="form-check-label fw-bold" for="vcActiveSwitch">Kích hoạt mã ngay lập tức</label>
                             </div>
                         </div>

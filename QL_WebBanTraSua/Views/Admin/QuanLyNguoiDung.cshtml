@@ -1,44 +1,44 @@
 ﻿@using QL_WebBanTraSua.Models
 @model List<user>
 @{
-    ViewBag.Title = "Quản Lý Người Dùng & Nhân Sự - TeaBloom";
+    ViewBag.Title = "Quản Lý Người Dùng và Nhân Sự - TeaBloom";
     Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
 
-    string currentRole = ViewBag.CurrentRole as string ?? "";
-    string currentSearch = ViewBag.Search as string ?? "";
+    string vaiTroHienTai = ViewBag.VaiTroHienTai as string ?? "";
+    string tuKhoaHienTai = ViewBag.TuKhoa as string ?? "";
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h3 class="fw-bold mb-1">👥 Quản Lý Người Dùng & Nhân Sự</h3>
+        <h3 class="fw-bold mb-1">Quản Lý Người Dùng và Nhân Sự</h3>
         <p class="text-muted small mb-0">Quản lý hồ sơ khách hàng, điểm tích lũy thành viên và phân quyền nhân viên nội bộ</p>
     </div>
     <div>
         <a href="/Admin/ThemNhanVien" class="btn btn-primary">
-            ➕ Tạo Tài Khoản Nhân Sự Mới
+            Tạo Tài Khoản Nhân Sự Mới
         </a>
     </div>
 </div>
 
-<!-- Bộ lọc vai trò (Pure HTML Links - Zero JS) -->
+<!-- Bộ lọc vai trò -->
 <div class="d-flex flex-wrap gap-2 mb-4">
-    <a href="/Admin/QuanLyNguoiDung" class="btn btn-sm @(string.IsNullOrEmpty(currentRole) ? "btn-dark fw-bold" : "btn-outline-secondary")">
+    <a href="/Admin/QuanLyNguoiDung" class="btn btn-sm @(string.IsNullOrEmpty(vaiTroHienTai) ? "btn-dark fw-bold" : "btn-outline-secondary")">
         Tất cả người dùng
     </a>
-    <a href="/Admin/QuanLyNguoiDung?role=customer" class="btn btn-sm @(currentRole == "customer" ? "btn-primary fw-bold" : "btn-outline-primary")">
-        🛍️ Khách hàng (@Model.Count(u => u.role == "customer"))
+    <a href="/Admin/QuanLyNguoiDung?vaiTro=customer" class="btn btn-sm @(vaiTroHienTai == "customer" ? "btn-primary fw-bold" : "btn-outline-primary")">
+        Khách hàng (@Model.Count(u => u.role == "customer"))
     </a>
-    <a href="/Admin/QuanLyNguoiDung?role=admin" class="btn btn-sm @(currentRole == "admin" ? "btn-danger fw-bold" : "btn-outline-danger")">
-        👑 Quản trị viên (Admin)
+    <a href="/Admin/QuanLyNguoiDung?vaiTro=admin" class="btn btn-sm @(vaiTroHienTai == "admin" ? "btn-danger fw-bold" : "btn-outline-danger")">
+        Quản trị viên (Admin)
     </a>
-    <a href="/Admin/QuanLyNguoiDung?role=pos" class="btn btn-sm @(currentRole == "pos" ? "btn-success fw-bold" : "btn-outline-success")">
-        💼 Thu ngân (POS)
+    <a href="/Admin/QuanLyNguoiDung?vaiTro=pos" class="btn btn-sm @(vaiTroHienTai == "pos" ? "btn-success fw-bold" : "btn-outline-success")">
+        Thu ngân (POS)
     </a>
-    <a href="/Admin/QuanLyNguoiDung?role=kho" class="btn btn-sm @(currentRole == "kho" ? "btn-warning fw-bold text-dark" : "btn-outline-warning text-dark")">
-        📦 Thủ kho
+    <a href="/Admin/QuanLyNguoiDung?vaiTro=kho" class="btn btn-sm @(vaiTroHienTai == "kho" ? "btn-warning fw-bold text-dark" : "btn-outline-warning text-dark")">
+        Thủ kho
     </a>
-    <a href="/Admin/QuanLyNguoiDung?role=staff" class="btn btn-sm @(currentRole == "staff" ? "btn-info fw-bold text-dark" : "btn-outline-info text-dark")">
-        ☕ Nhân viên pha chế
+    <a href="/Admin/QuanLyNguoiDung?vaiTro=staff" class="btn btn-sm @(vaiTroHienTai == "staff" ? "btn-info fw-bold text-dark" : "btn-outline-info text-dark")">
+        Nhân viên pha chế
     </a>
 </div>
 
@@ -46,19 +46,19 @@
 <div class="card-custom mb-4">
     <div class="card-body">
         <form method="get" action="/Admin/QuanLyNguoiDung" class="row g-2 align-items-center">
-            @if (!string.IsNullOrEmpty(currentRole))
+            @if (!string.IsNullOrEmpty(vaiTroHienTai))
             {
-                <input type="hidden" name="role" value="@currentRole" />
+                <input type="hidden" name="vaiTro" value="@vaiTroHienTai" />
             }
             <div class="col-md-9">
-                <input type="text" name="search" class="form-control" placeholder="Tìm kiếm theo họ tên, địa chỉ email hoặc số điện thoại..." value="@currentSearch" />
+                <input type="text" name="tuKhoa" class="form-control" placeholder="Tìm kiếm theo họ tên, địa chỉ email hoặc số điện thoại..." value="@tuKhoaHienTai" />
             </div>
             <div class="col-md-3 d-flex gap-2">
                 <button type="submit" class="btn btn-primary w-100">
-                    🔍 Tra Cứu
+                    Tra Cứu
                 </button>
-                <a href="/Admin/QuanLyNguoiDung" class="btn btn-outline-secondary" title="Đặt lại">
-                    ↺
+                <a href="/Admin/QuanLyNguoiDung" class="btn btn-outline-secondary">
+                    Làm mới
                 </a>
             </div>
         </form>
@@ -80,7 +80,7 @@
                         <th>Email liên hệ</th>
                         <th>Số điện thoại</th>
                         <th>Vai trò phân quyền</th>
-                        <th>Hạng & Điểm tích lũy</th>
+                        <th>Hạng và Điểm tích lũy</th>
                         <th>Trạng thái</th>
                         <th class="text-end" style="width: 180px;">Thao tác</th>
                     </tr>
@@ -88,48 +88,48 @@
                 <tbody>
                     @if (Model != null && Model.Count > 0)
                     {
-                        foreach (var u in Model)
+                        foreach (var nd in Model)
                         {
                             <tr>
-                                <td class="text-muted fw-bold">#@u.id</td>
+                                <td class="text-muted fw-bold">#@nd.id</td>
                                 <td>
-                                    <div class="fw-bold text-dark">@u.name</div>
-                                    <small class="text-muted">Tham gia: @(u.created_at.HasValue ? u.created_at.Value.ToString("dd/MM/yyyy") : "")</small>
+                                    <div class="fw-bold text-dark">@nd.name</div>
+                                    <small class="text-muted">Tham gia: @(nd.created_at.HasValue ? nd.created_at.Value.ToString("dd/MM/yyyy") : "")</small>
                                 </td>
                                 <td>
-                                    <span class="text-primary font-monospace small">@u.email</span>
+                                    <span class="text-primary font-monospace small">@nd.email</span>
                                 </td>
                                 <td>
-                                    @(string.IsNullOrEmpty(u.phone) ? "-" : u.phone)
+                                    @(string.IsNullOrEmpty(nd.phone) ? "-" : nd.phone)
                                 </td>
                                 <td>
-                                    @if (u.role == "admin")
+                                    @if (nd.role == "admin")
                                     {
-                                        <span class="badge bg-danger">👑 Administrator</span>
+                                        <span class="badge bg-danger">Administrator</span>
                                     }
-                                    else if (u.role == "pos")
+                                    else if (nd.role == "pos")
                                     {
-                                        <span class="badge bg-success">💼 Thu ngân POS</span>
+                                        <span class="badge bg-success">Thu ngân POS</span>
                                     }
-                                    else if (u.role == "kho")
+                                    else if (nd.role == "kho")
                                     {
-                                        <span class="badge bg-warning text-dark">📦 Thủ kho</span>
+                                        <span class="badge bg-warning text-dark">Thủ kho</span>
                                     }
-                                    else if (u.role == "staff")
+                                    else if (nd.role == "staff")
                                     {
-                                        <span class="badge bg-info text-dark">☕ Pha chế / Phục vụ</span>
+                                        <span class="badge bg-info text-dark">Pha chế / Phục vụ</span>
                                     }
                                     else
                                     {
-                                        <span class="badge bg-light text-dark border">🛍️ Khách hàng</span>
+                                        <span class="badge bg-light text-dark border">Khách hàng</span>
                                     }
                                 </td>
                                 <td>
-                                    @if (u.role == "customer")
+                                    @if (nd.role == "customer")
                                     {
                                         <div>
-                                            <span class="badge bg-secondary">Hạng @u.tier</span>
-                                            <span class="fw-bold text-primary small ms-1">@u.points pts</span>
+                                            <span class="badge bg-secondary">Hạng @nd.tier</span>
+                                            <span class="fw-bold text-primary small ms-1">@nd.points điểm</span>
                                         </div>
                                     }
                                     else
@@ -138,7 +138,7 @@
                                     }
                                 </td>
                                 <td>
-                                    @if (u.status)
+                                    @if (nd.status)
                                     {
                                         <span class="badge bg-success">Hoạt động</span>
                                     }
@@ -149,15 +149,15 @@
                                 </td>
                                 <td class="text-end">
                                     <div class="d-inline-flex gap-1 align-items-center">
-                                        <a href="/Admin/SuaNguoiDung/@u.id" class="btn btn-sm btn-outline-primary" title="Sửa thông tin">
-                                            ✏️ Sửa
+                                        <a href="/Admin/SuaNguoiDung/@nd.id" class="btn btn-sm btn-outline-primary">
+                                            Sửa
                                         </a>
 
-                                        <form method="post" action="/Admin/ToggleTrangThaiNguoiDung" class="d-inline">
+                                        <form method="post" action="/Admin/DoiTrangThaiNguoiDung" class="d-inline">
                                             @Html.AntiForgeryToken()
-                                            <input type="hidden" name="id" value="@u.id" />
-                                            <button type="submit" class="btn btn-sm @(u.status ? "btn-outline-danger" : "btn-outline-success")" title="@(u.status ? "Khóa tài khoản" : "Mở khóa tài khoản")">
-                                                @(u.status ? "Khóa" : "Mở")
+                                            <input type="hidden" name="id" value="@nd.id" />
+                                            <button type="submit" class="btn btn-sm @(nd.status ? "btn-outline-danger" : "btn-outline-success")">
+                                                @(nd.status ? "Khóa" : "Mở")
                                             </button>
                                         </form>
                                     </div>
@@ -169,7 +169,7 @@
                     {
                         <tr>
                             <td colspan="8" class="text-center text-muted py-5">
-                                Không tìm thấy người dùng nào!
+                                Không tìm thấy người dùng nào.
                             </td>
                         </tr>
                     }

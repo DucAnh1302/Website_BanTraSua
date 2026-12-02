@@ -7,12 +7,12 @@
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h3 class="fw-bold mb-1">🏷️ Quản Lý Mã Khuyến Mãi (Voucher)</h3>
-        <p class="text-muted small mb-0">Cấu hình mã giảm giá theo phần trăm hoặc số tiền cố định, giới hạn lượt dùng và phân hạng hội viên (UC08)</p>
+        <h3 class="fw-bold mb-1">Quản Lý Mã Khuyến Mãi (Voucher)</h3>
+        <p class="text-muted small mb-0">Cấu hình mã giảm giá theo phần trăm hoặc số tiền cố định, giới hạn lượt dùng và hạng hội viên</p>
     </div>
     <div>
         <a href="/Admin/ThemVoucher" class="btn btn-primary">
-            ➕ Tạo Mã Voucher Mới
+            Tạo Mã Voucher Mới
         </a>
     </div>
 </div>
@@ -34,44 +34,44 @@
                         <th>Đã dùng / Giới hạn</th>
                         <th>Hạn dùng</th>
                         <th>Trạng thái</th>
-                        <th class="text-end" style="width: 200px;">Thao tác</th>
+                        <th class="text-end" style="width: 220px;">Thao tác</th>
                     </tr>
                 </thead>
                 <tbody>
                     @if (Model != null && Model.Count > 0)
                     {
-                        foreach (var item in Model)
+                        foreach (var vc in Model)
                         {
-                            bool isExpired = item.expires_at.HasValue && item.expires_at.Value < DateTime.Now;
+                            bool daHetHan = vc.expires_at.HasValue && vc.expires_at.Value < DateTime.Now;
 
                             <tr>
                                 <td>
-                                    <span class="badge bg-primary fs-6 font-monospace">@item.code</span>
+                                    <span class="badge bg-primary fs-6 font-monospace">@vc.code</span>
                                 </td>
                                 <td>
-                                    <div class="fw-bold text-dark">@item.name</div>
+                                    <div class="fw-bold text-dark">@vc.name</div>
                                 </td>
                                 <td>
-                                    @if (item.discount_type == "percent")
+                                    @if (vc.discount_type == "percent")
                                     {
-                                        <span class="text-success fw-bold">Giảm @item.discount_value%</span>
-                                        if (item.max_discount.HasValue && item.max_discount.Value > 0)
+                                        <span class="text-success fw-bold">Giảm @vc.discount_value%</span>
+                                        if (vc.max_discount.HasValue && vc.max_discount.Value > 0)
                                         {
-                                            <div class="small text-muted">(Tối đa: @string.Format("{0:N0}đ", item.max_discount.Value))</div>
+                                            <div class="small text-muted">(Tối đa: @string.Format("{0:N0}đ", vc.max_discount.Value))</div>
                                         }
                                     }
                                     else
                                     {
-                                        <span class="text-danger fw-bold">Giảm @string.Format("{0:N0} đ", item.discount_value)</span>
+                                        <span class="text-danger fw-bold">Giảm @string.Format("{0:N0} đ", vc.discount_value)</span>
                                     }
                                 </td>
                                 <td>
-                                    <span class="small">@string.Format("{0:N0} đ", item.min_order_value)</span>
+                                    <span class="small">@string.Format("{0:N0} đ", vc.min_order_value)</span>
                                 </td>
                                 <td>
-                                    @if (!string.IsNullOrEmpty(item.required_tier))
+                                    @if (!string.IsNullOrEmpty(vc.required_tier))
                                     {
-                                        <span class="badge bg-warning text-dark">Hạng @item.required_tier</span>
+                                        <span class="badge bg-warning text-dark">Hạng @vc.required_tier</span>
                                     }
                                     else
                                     {
@@ -79,16 +79,16 @@
                                     }
                                 </td>
                                 <td>
-                                    <span class="fw-bold">@item.used_count</span> /
-                                    @(item.usage_limit.HasValue ? item.usage_limit.Value.ToString() : "∞")
+                                    <span class="fw-bold">@vc.used_count</span> /
+                                    @(vc.usage_limit.HasValue ? vc.usage_limit.Value.ToString() : "Không giới hạn")
                                 </td>
                                 <td>
-                                    @if (item.expires_at.HasValue)
+                                    @if (vc.expires_at.HasValue)
                                     {
-                                        <span class="@(isExpired ? "text-danger fw-bold" : "text-muted")">
-                                            @item.expires_at.Value.ToString("dd/MM/yyyy")
+                                        <span class="@(daHetHan ? "text-danger fw-bold" : "text-muted")">
+                                            @vc.expires_at.Value.ToString("dd/MM/yyyy")
                                         </span>
-                                        if (isExpired)
+                                        if (daHetHan)
                                         {
                                             <div class="badge bg-danger" style="font-size: 0.65rem;">Đã hết hạn</div>
                                         }
@@ -99,7 +99,7 @@
                                     }
                                 </td>
                                 <td>
-                                    @if (item.is_active && !isExpired)
+                                    @if (vc.is_active && !daHetHan)
                                     {
                                         <span class="badge bg-success">Hoạt động</span>
                                     }
@@ -110,23 +110,23 @@
                                 </td>
                                 <td class="text-end">
                                     <div class="d-inline-flex gap-1 align-items-center">
-                                        <a href="/Admin/SuaVoucher/@item.id" class="btn btn-sm btn-outline-primary" title="Sửa voucher">
-                                            ✏️ Sửa
+                                        <a href="/Admin/SuaVoucher/@vc.id" class="btn btn-sm btn-outline-primary">
+                                            Sửa
                                         </a>
 
-                                        <form method="post" action="/Admin/ToggleTrangThaiVoucher" class="d-inline">
+                                        <form method="post" action="/Admin/DoiTrangThaiVoucher" class="d-inline">
                                             @Html.AntiForgeryToken()
-                                            <input type="hidden" name="id" value="@item.id" />
-                                            <button type="submit" class="btn btn-sm @(item.is_active ? "btn-outline-warning" : "btn-outline-success")">
-                                                @(item.is_active ? "Khóa" : "Bật")
+                                            <input type="hidden" name="id" value="@vc.id" />
+                                            <button type="submit" class="btn btn-sm @(vc.is_active ? "btn-outline-warning" : "btn-outline-success")">
+                                                @(vc.is_active ? "Khóa" : "Bật")
                                             </button>
                                         </form>
 
                                         <form method="post" action="/Admin/XoaVoucher" class="d-inline">
                                             @Html.AntiForgeryToken()
-                                            <input type="hidden" name="id" value="@item.id" />
-                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa voucher">
-                                                🗑️
+                                            <input type="hidden" name="id" value="@vc.id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                Xóa
                                             </button>
                                         </form>
                                     </div>
@@ -137,7 +137,7 @@
                     else
                     {
                         <tr>
-                            <td colspan="9" class="text-center text-muted py-5">Chưa có mã voucher nào được tạo!</td>
+                            <td colspan="9" class="text-center text-muted py-5">Chưa có mã voucher nào được tạo.</td>
                         </tr>
                     }
                 </tbody>

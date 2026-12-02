@@ -6,12 +6,12 @@
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h3 class="fw-bold mb-1">➕ Thêm Topping Mới</h3>
+        <h3 class="fw-bold mb-1">Thêm Topping Mới</h3>
         <p class="text-muted small mb-0">Tạo loại topping mới và cấu hình định lượng trừ kho tự động</p>
     </div>
     <div>
         <a href="/Admin/QuanLyTopping" class="btn btn-outline-secondary">
-            &larr; Quay lại danh sách
+            Quay lại danh sách
         </a>
     </div>
 </div>
@@ -26,33 +26,33 @@
 
                     <div class="mb-3">
                         <label class="form-label fw-bold">Tên Topping <span class="text-danger">*</span></label>
-                        <input type="text" name="name" class="form-control" required placeholder="Ví dụ: Trân Châu Đen Hoàng Kim..." />
+                        <input type="text" name="tenTopping" class="form-control" required placeholder="Ví dụ: Trân Châu Đen Hoàng Kim..." value="@(Model != null ? Model.name : "")" />
                         @Html.ValidationMessage("name", "", new { @class = "text-danger small" })
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label fw-bold">Giá bán thêm (VNĐ) <span class="text-danger">*</span></label>
                         <div class="input-group">
-                            <input type="number" name="price" class="form-control" required placeholder="10000" min="0" step="1000" value="10000" />
+                            <input type="number" name="giaBan" class="form-control" required placeholder="10000" min="0" step="1000" value="@(Model != null ? Convert.ToInt64(Model.price) : 10000)" />
                             <span class="input-group-text">đ</span>
                         </div>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Nguyên liệu kho tương ứng (BOM)</label>
-                        @Html.DropDownList("ingredient_id", (SelectList)ViewBag.Ingredients, "-- Chọn nguyên liệu trong kho --", new { @class = "form-select" })
-                        <div class="form-text">Khi khách đặt topping này, kho sẽ tự động trừ lượng nguyên liệu tương ứng.</div>
+                        <label class="form-label fw-bold">Nguyên liệu kho tương ứng</label>
+                        @Html.DropDownList("maNguyenLieu", (SelectList)ViewBag.DsNguyenLieu, "-- Chọn nguyên liệu trong kho --", new { @class = "form-select" })
+                        <div class="form-text">Khi khách đặt topping này, kho sẽ trừ lượng nguyên liệu tương ứng.</div>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label fw-bold">Định lượng tiêu thụ mỗi phần</label>
-                        <input type="number" name="amount_per_serving" class="form-control" placeholder="Ví dụ: 30 (gram)" step="0.1" min="0" />
+                        <input type="number" name="dinhLuong" class="form-control" placeholder="Ví dụ: 30 (gram)" step="0.1" min="0" value="@(Model != null ? Model.amount_per_serving : null)" />
                     </div>
 
                     <div class="mb-4">
                         <div class="form-check form-switch">
-                            <input class="form-check-input" type="checkbox" name="is_active" value="true" checked id="tpActiveSwitch">
-                            <input type="hidden" name="is_active" value="false" />
+                            <input class="form-check-input" type="checkbox" name="hoatDong" value="true" checked id="tpActiveSwitch">
+                            <input type="hidden" name="hoatDong" value="false" />
                             <label class="form-check-label fw-bold" for="tpActiveSwitch">Kích hoạt sẵn sàng phục vụ</label>
                         </div>
                     </div>

@@ -2,16 +2,24 @@
 @{
     ViewBag.Title = "Chỉnh Sửa Món Nước - TeaBloom";
     Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+
+    bool chonS = ViewBag.CoSizeS != null ? (bool)ViewBag.CoSizeS : false;
+    bool chonM = ViewBag.CoSizeM != null ? (bool)ViewBag.CoSizeM : false;
+    bool chonL = ViewBag.CoSizeL != null ? (bool)ViewBag.CoSizeL : false;
+
+    decimal giaS = ViewBag.GiaSizeS != null ? Convert.ToDecimal(ViewBag.GiaSizeS) : 0;
+    decimal giaM = ViewBag.GiaSizeM != null ? Convert.ToDecimal(ViewBag.GiaSizeM) : 0;
+    decimal giaL = ViewBag.GiaSizeL != null ? Convert.ToDecimal(ViewBag.GiaSizeL) : 0;
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h3 class="fw-bold mb-1">✏️ Chỉnh Sửa Món Nước</h3>
+        <h3 class="fw-bold mb-1">Chỉnh Sửa Món Nước</h3>
         <p class="text-muted small mb-0">Cập nhật thông tin, danh mục, hình ảnh và bảng giá món: <strong>@Model.name</strong></p>
     </div>
     <div>
         <a href="/Admin/QuanLySanPham" class="btn btn-outline-secondary">
-            &larr; Quay lại danh sách
+            Quay lại danh sách
         </a>
     </div>
 </div>
@@ -27,13 +35,13 @@
 
                     <div class="mb-3">
                         <label class="form-label fw-bold">Tên món nước <span class="text-danger">*</span></label>
-                        <input type="text" name="name" class="form-control" required value="@Model.name" />
+                        <input type="text" name="tenSP" class="form-control" required value="@Model.name" />
                         @Html.ValidationMessage("name", "", new { @class = "text-danger small" })
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label fw-bold">Danh mục <span class="text-danger">*</span></label>
-                        @Html.DropDownList("category_id", (SelectList)ViewBag.Categories, new { @class = "form-select", @required = "required" })
+                        @Html.DropDownList("maDanhMuc", (SelectList)ViewBag.DsDanhMuc, new { @class = "form-select", @required = "required" })
                         @Html.ValidationMessage("category_id", "", new { @class = "text-danger small" })
                     </div>
 
@@ -41,66 +49,80 @@
                         <label class="form-label fw-bold">Hình ảnh món nước</label>
                         <div class="d-flex align-items-center gap-3 mb-2">
                             @{
-                                string imgPath = "";
+                                string duongDanAnh = "";
                                 if (!string.IsNullOrEmpty(Model.image))
                                 {
-                                    imgPath = Model.image.StartsWith("products/")
+                                    duongDanAnh = Model.image.StartsWith("products/")
                                         ? Url.Content("~/Content/images/" + Model.image)
                                         : Url.Content("~/Content/images/products/" + Model.image);
                                 }
                                 else
                                 {
-                                    imgPath = Url.Content("~/Content/images/products/bac_xiu.jpg");
+                                    duongDanAnh = Url.Content("~/Content/images/products/bac_xiu.jpg");
                                 }
                             }
-                            <img id="imgPreview" src="@imgPath" alt="@Model.name" style="width: 90px; height: 90px; object-fit: cover;" class="rounded border shadow-sm" />
+                            <img src="@duongDanAnh" alt="@Model.name" style="width: 90px; height: 90px; object-fit: cover;" class="rounded border shadow-sm" />
                             <div>
                                 <label class="form-label small fw-bold">Chọn ảnh mới để thay thế:</label>
-                                <input type="file" name="imageFile" id="imageFileInput" class="form-control form-control-sm" accept="image/*" />
-                                <div class="form-text small text-muted">Chọn tệp ảnh từ máy tính (ảnh mới sẽ cập nhật sau khi bấm Lưu).</div>
+                                <input type="file" name="tepAnh" class="form-control form-control-sm" accept="image/*" />
+                                <div class="form-text small text-muted">Ảnh mới sẽ cập nhật vào Content/images/products/ sau khi bấm Lưu.</div>
                             </div>
                         </div>
-                        <input type="text" name="image" id="imageUrlInput" class="form-control form-control-sm" value="@Model.image" placeholder="Hoặc nhập đường dẫn ảnh..." />
+                        <input type="text" name="duongDanAnh" class="form-control form-control-sm" value="@Model.image" placeholder="Hoặc nhập tên đường dẫn ảnh..." />
                     </div>
 
                     <div class="mb-4">
-                        <label class="form-label fw-bold">Mô tả hương vị & đặc điểm</label>
-                        <textarea name="description" rows="3" class="form-control">@Model.description</textarea>
+                        <label class="form-label fw-bold">Mô tả hương vị và đặc điểm</label>
+                        <textarea name="moTa" rows="3" class="form-control">@Model.description</textarea>
                     </div>
 
-                    <!-- Bảng giá các size S, M, L -->
+                    <!-- Checkbox chọn Size áp dụng và Bảng giá -->
                     <div class="card bg-light border p-3 mb-4 rounded-3">
-                        <h6 class="fw-bold mb-3 text-primary">💰 Cập Nhật Bảng Giá Các Size (VNĐ)</h6>
+                        <h6 class="fw-bold mb-3 text-primary">Cập Nhật Size Áp Dụng và Bảng Giá (VNĐ)</h6>
                         <div class="row g-3">
                             <div class="col-md-4">
-                                <label class="form-label small fw-bold">Giá Size S</label>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" name="sizeApDung" value="S" id="chkSuaSizeS" @(chonS ? "checked" : "") />
+                                    <label class="form-check-label fw-bold small" for="chkSuaSizeS">Áp dụng Size S</label>
+                                </div>
                                 <div class="input-group">
-                                    <input type="number" name="priceS" class="form-control" value="@ViewBag.PriceS" min="0" step="1000" />
+                                    <input type="number" name="giaSizeS" class="form-control" value="@Convert.ToInt64(giaS)" min="0" step="1000" />
                                     <span class="input-group-text">đ</span>
                                 </div>
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label small fw-bold">Giá Size M</label>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" name="sizeApDung" value="M" id="chkSuaSizeM" @(chonM ? "checked" : "") />
+                                    <label class="form-check-label fw-bold small" for="chkSuaSizeM">Áp dụng Size M</label>
+                                </div>
                                 <div class="input-group">
-                                    <input type="number" name="priceM" class="form-control" value="@ViewBag.PriceM" min="0" step="1000" />
+                                    <input type="number" name="giaSizeM" class="form-control" value="@Convert.ToInt64(giaM)" min="0" step="1000" />
                                     <span class="input-group-text">đ</span>
                                 </div>
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label small fw-bold">Giá Size L</label>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" name="sizeApDung" value="L" id="chkSuaSizeL" @(chonL ? "checked" : "") />
+                                    <label class="form-check-label fw-bold small" for="chkSuaSizeL">Áp dụng Size L</label>
+                                </div>
                                 <div class="input-group">
-                                    <input type="number" name="priceL" class="form-control" value="@ViewBag.PriceL" min="0" step="1000" />
+                                    <input type="number" name="giaSizeL" class="form-control" value="@Convert.ToInt64(giaL)" min="0" step="1000" />
                                     <span class="input-group-text">đ</span>
                                 </div>
                             </div>
                         </div>
                     </div>
 
+                    <!-- Radio chọn trạng thái bán -->
                     <div class="mb-4">
-                        <div class="form-check form-switch">
-                            <input class="form-check-input" type="checkbox" name="is_active" value="true" @(Model.is_active ? "checked" : "") id="isActiveEditSwitch">
-                            <input type="hidden" name="is_active" value="false" />
-                            <label class="form-check-label fw-bold" for="isActiveEditSwitch">Đang mở bán trên menu</label>
+                        <label class="form-label fw-bold d-block">Trạng thái mở bán</label>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="trangThaiBan" id="radSuaMoBan" value="true" @(Model.is_active ? "checked" : "") />
+                            <label class="form-check-label fw-semibold" for="radSuaMoBan">Đang mở bán trên menu</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="trangThaiBan" id="radSuaNgungBan" value="false" @(!Model.is_active ? "checked" : "") />
+                            <label class="form-check-label fw-semibold" for="radSuaNgungBan">Tạm ngưng bán</label>
                         </div>
                     </div>
 

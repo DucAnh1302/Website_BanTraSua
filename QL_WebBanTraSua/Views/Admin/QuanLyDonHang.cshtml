@@ -4,36 +4,36 @@
     ViewBag.Title = "Quản Lý Đơn Hàng - TeaBloom";
     Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
 
-    string currentStatus = ViewBag.Status as string ?? "";
-    string currentSearch = ViewBag.Search as string ?? "";
+    string trangThaiHienTai = ViewBag.TrangThai as string ?? "";
+    string tuKhoaHienTai = ViewBag.TuKhoa as string ?? "";
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h3 class="fw-bold mb-1">🧾 Quản Lý Đơn Hàng Trà Sữa</h3>
-        <p class="text-muted small mb-0">Tiếp nhận, xác nhận trạng thái pha chế, giao hàng và đối soát thanh toán</p>
+        <h3 class="fw-bold mb-1">Quản Lý Đơn Hàng Trà Sữa</h3>
+        <p class="text-muted small mb-0">Tiếp nhận, cập nhật trạng thái pha chế, giao hàng và đối soát thanh toán</p>
     </div>
 </div>
 
-<!-- Tabs lọc trạng thái đơn hàng (Pure HTML Links - Zero JS) -->
+<!-- Bộ lọc trạng thái đơn hàng -->
 <div class="d-flex flex-wrap gap-2 mb-4">
-    <a href="/Admin/QuanLyDonHang" class="btn btn-sm @(string.IsNullOrEmpty(currentStatus) ? "btn-dark fw-bold" : "btn-outline-secondary")">
+    <a href="/Admin/QuanLyDonHang" class="btn btn-sm @(string.IsNullOrEmpty(trangThaiHienTai) ? "btn-dark fw-bold" : "btn-outline-secondary")">
         Tất cả đơn
     </a>
-    <a href="/Admin/QuanLyDonHang?status=pending" class="btn btn-sm @(currentStatus == "pending" ? "btn-warning fw-bold text-dark" : "btn-outline-warning text-dark")">
-        ⏳ Chờ duyệt
+    <a href="/Admin/QuanLyDonHang?trangThai=pending" class="btn btn-sm @(trangThaiHienTai == "pending" ? "btn-warning fw-bold text-dark" : "btn-outline-warning text-dark")">
+        Chờ duyệt
     </a>
-    <a href="/Admin/QuanLyDonHang?status=preparing" class="btn btn-sm @(currentStatus == "preparing" ? "btn-primary fw-bold" : "btn-outline-primary")">
-        🧋 Đang pha chế
+    <a href="/Admin/QuanLyDonHang?trangThai=preparing" class="btn btn-sm @(trangThaiHienTai == "preparing" ? "btn-primary fw-bold" : "btn-outline-primary")">
+        Đang pha chế
     </a>
-    <a href="/Admin/QuanLyDonHang?status=shipping" class="btn btn-sm @(currentStatus == "shipping" ? "btn-info fw-bold text-dark" : "btn-outline-info text-dark")">
-        🛵 Đang giao hàng
+    <a href="/Admin/QuanLyDonHang?trangThai=shipping" class="btn btn-sm @(trangThaiHienTai == "shipping" ? "btn-info fw-bold text-dark" : "btn-outline-info text-dark")">
+        Đang giao hàng
     </a>
-    <a href="/Admin/QuanLyDonHang?status=completed" class="btn btn-sm @(currentStatus == "completed" ? "btn-success fw-bold" : "btn-outline-success")">
-        ✅ Đã hoàn thành
+    <a href="/Admin/QuanLyDonHang?trangThai=completed" class="btn btn-sm @(trangThaiHienTai == "completed" ? "btn-success fw-bold" : "btn-outline-success")">
+        Đã hoàn thành
     </a>
-    <a href="/Admin/QuanLyDonHang?status=cancelled" class="btn btn-sm @(currentStatus == "cancelled" ? "btn-danger fw-bold" : "btn-outline-danger")">
-        🛑 Đã hủy
+    <a href="/Admin/QuanLyDonHang?trangThai=cancelled" class="btn btn-sm @(trangThaiHienTai == "cancelled" ? "btn-danger fw-bold" : "btn-outline-danger")">
+        Đã hủy
     </a>
 </div>
 
@@ -41,19 +41,19 @@
 <div class="card-custom mb-4">
     <div class="card-body">
         <form method="get" action="/Admin/QuanLyDonHang" class="row g-2 align-items-center">
-            @if (!string.IsNullOrEmpty(currentStatus))
+            @if (!string.IsNullOrEmpty(trangThaiHienTai))
             {
-                <input type="hidden" name="status" value="@currentStatus" />
+                <input type="hidden" name="trangThai" value="@trangThaiHienTai" />
             }
             <div class="col-md-9">
-                <input type="text" name="search" class="form-control" placeholder="Tra cứu theo mã đơn (#HD), số điện thoại hoặc tên người nhận..." value="@currentSearch" />
+                <input type="text" name="tuKhoa" class="form-control" placeholder="Tra cứu theo mã đơn, số điện thoại hoặc tên người nhận..." value="@tuKhoaHienTai" />
             </div>
             <div class="col-md-3 d-flex gap-2">
                 <button type="submit" class="btn btn-primary w-100">
-                    🔍 Tra Cứu
+                    Tra Cứu
                 </button>
-                <a href="/Admin/QuanLyDonHang" class="btn btn-outline-secondary" title="Đặt lại bộ lọc">
-                    ↺
+                <a href="/Admin/QuanLyDonHang" class="btn btn-outline-secondary">
+                    Làm mới
                 </a>
             </div>
         </form>
@@ -83,28 +83,28 @@
                 <tbody>
                     @if (Model != null && Model.Count > 0)
                     {
-                        foreach (var item in Model)
+                        foreach (var don in Model)
                         {
                             <tr>
                                 <td>
-                                    <span class="fw-bold text-primary fs-6">#@item.id</span>
+                                    <span class="fw-bold text-primary fs-6">#@don.id</span>
                                 </td>
                                 <td>
                                     <div class="small fw-semibold">
-                                        @(item.created_at.HasValue ? item.created_at.Value.ToString("dd/MM/yyyy") : "")
+                                        @(don.created_at.HasValue ? don.created_at.Value.ToString("dd/MM/yyyy") : "")
                                     </div>
                                     <div class="text-muted" style="font-size: 0.75rem;">
-                                        @(item.created_at.HasValue ? item.created_at.Value.ToString("HH:mm:ss") : "")
+                                        @(don.created_at.HasValue ? don.created_at.Value.ToString("HH:mm:ss") : "")
                                     </div>
                                 </td>
                                 <td>
                                     <div class="fw-bold text-dark">
-                                        @(string.IsNullOrEmpty(item.shipping_name) ? (item.user != null ? item.user.name : "Khách tại quầy") : item.shipping_name)
+                                        @(string.IsNullOrEmpty(don.shipping_name) ? (don.user != null ? don.user.name : "Khách tại quầy") : don.shipping_name)
                                     </div>
-                                    <small class="text-muted">📞 @item.shipping_phone</small>
+                                    <small class="text-muted">SĐT: @don.shipping_phone</small>
                                 </td>
                                 <td>
-                                    @if (item.order_type == "in_store")
+                                    @if (don.order_type == "in_store")
                                     {
                                         <span class="badge bg-secondary">Tại quầy (POS)</span>
                                     }
@@ -114,33 +114,33 @@
                                     }
                                 </td>
                                 <td class="fw-bold text-danger fs-6">
-                                    @string.Format("{0:N0} đ", item.final_total)
+                                    @string.Format("{0:N0} đ", don.final_total)
                                 </td>
                                 <td>
-                                    @if (item.payment_status == "paid")
+                                    @if (don.payment_status == "paid")
                                     {
-                                        <span class="badge bg-success">Đã TT</span>
+                                        <span class="badge bg-success">Đã thanh toán</span>
                                     }
                                     else
                                     {
-                                        <span class="badge bg-warning text-dark">Chưa TT</span>
+                                        <span class="badge bg-warning text-dark">Chưa thanh toán</span>
                                     }
-                                    <div class="text-muted" style="font-size: 0.72rem;">@item.payment_method</div>
+                                    <div class="text-muted" style="font-size: 0.72rem;">@don.payment_method</div>
                                 </td>
                                 <td>
-                                    @if (item.order_status == "pending")
+                                    @if (don.order_status == "pending")
                                     {
                                         <span class="badge bg-warning text-dark">Chờ xác nhận</span>
                                     }
-                                    else if (item.order_status == "preparing")
+                                    else if (don.order_status == "preparing")
                                     {
                                         <span class="badge bg-primary">Đang làm nước</span>
                                     }
-                                    else if (item.order_status == "shipping")
+                                    else if (don.order_status == "shipping")
                                     {
                                         <span class="badge bg-info text-dark">Đang giao hàng</span>
                                     }
-                                    else if (item.order_status == "completed")
+                                    else if (don.order_status == "completed")
                                     {
                                         <span class="badge bg-success">Hoàn thành</span>
                                     }
@@ -150,8 +150,8 @@
                                     }
                                 </td>
                                 <td class="text-end">
-                                    <a href="/Admin/ChiTietDonHang/@item.id" class="btn btn-sm btn-outline-primary">
-                                        Chi tiết &rarr;
+                                    <a href="/Admin/ChiTietDonHang/@don.id" class="btn btn-sm btn-outline-primary">
+                                        Chi tiết
                                     </a>
                                 </td>
                             </tr>
@@ -161,7 +161,7 @@
                     {
                         <tr>
                             <td colspan="8" class="text-center text-muted py-5">
-                                Không có đơn hàng nào trong mục này!
+                                Không có đơn hàng nào phù hợp.
                             </td>
                         </tr>
                     }
