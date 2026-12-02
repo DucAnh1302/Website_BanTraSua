@@ -1,0 +1,26 @@
+/* Thay the Bootstrap FAQ Accordion bang HTML5 details/summary + CSS thuan */
+.faq-accordion details.accordion-item > summary.accordion-button {
+    list-style: none;
+    cursor: pointer;
+    color: #212529;
+    background-color: #ffffff;
+    box-shadow: none;
+}
+
+.faq-accordion details.accordion-item > summary.accordion-button::-webkit-details-marker {
+    display: none;
+}
+
+.faq-accordion details.accordion-item[open] > summary.accordion-button {
+    color: var(--primary-color);
+    background-color: #fff8f5;
+    box-shadow: none;
+}
+
+.faq-accordion details.accordion-item:not([open]) > summary.accordion-button::after {
+    transform: rotate(0deg);
+}
+
+.faq-accordion details.accordion-item[open] > summary.accordion-button::after {
+    transform: var(--bs-accordion-btn-icon-transform, rotate(-180deg));
+}

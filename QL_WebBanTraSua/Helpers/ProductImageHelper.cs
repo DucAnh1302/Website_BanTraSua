@@ -9,9 +9,13 @@ namespace QL_WebBanTraSua.Helpers
     {
         public static string Resolve(HttpContextBase httpContext, string image, string categoryName = null)
         {
+            UrlHelper urlHelper = HttpContext.Current != null
+                ? new UrlHelper(HttpContext.Current.Request.RequestContext)
+                : null;
+
             if (string.IsNullOrWhiteSpace(image))
             {
-                return GetFallback(categoryName);
+                return GetFallback(urlHelper, categoryName);
             }
 
             string trimmed = image.Trim();
@@ -22,20 +26,13 @@ namespace QL_WebBanTraSua.Helpers
             }
 
             string clean = trimmed.TrimStart('~', '/');
-            var urlHelper = new UrlHelper(HttpContext.Current.Request.RequestContext);
 
             if (httpContext != null && httpContext.Server != null)
             {
                 string contentCandidate = "~/Content/images/" + clean;
                 if (File.Exists(httpContext.Server.MapPath(contentCandidate)))
                 {
-                    return urlHelper.Content(contentCandidate);
-                }
-
-                string assetCandidate = "~/assets/img/" + clean;
-                if (File.Exists(httpContext.Server.MapPath(assetCandidate)))
-                {
-                    return urlHelper.Content(assetCandidate);
+                    return ResolveVirtualPath(urlHelper, contentCandidate);
                 }
 
                 string bareName = Path.GetFileName(clean);
@@ -44,28 +41,33 @@ namespace QL_WebBanTraSua.Helpers
                     string directProdCandidate = "~/Content/images/products/" + bareName;
                     if (File.Exists(httpContext.Server.MapPath(directProdCandidate)))
                     {
-                        return urlHelper.Content(directProdCandidate);
+                        return ResolveVirtualPath(urlHelper, directProdCandidate);
                     }
                 }
             }
 
-            return GetFallback(categoryName);
+            return GetFallback(urlHelper, categoryName);
         }
 
-        private static string GetFallback(string categoryName)
+        private static string ResolveVirtualPath(UrlHelper urlHelper, string virtualPath)
+        {
+            return urlHelper != null ? urlHelper.Content(virtualPath) : virtualPath.TrimStart('~');
+        }
+
+        private static string GetFallback(UrlHelper urlHelper, string categoryName)
         {
             if (!string.IsNullOrEmpty(categoryName))
             {
                 if (categoryName.Contains("Cà Phê"))
-                    return "https://images.unsplash.com/photo-1517701604599-bb29b565090c?q=80&w=400&auto=format&fit=crop";
+                    return ResolveVirtualPath(urlHelper, "~/Content/images/web/photo-1517701604599-bb29b565090c.jpg");
                 if (categoryName.Contains("Matcha"))
-                    return "https://images.unsplash.com/photo-1515823662972-da6a2e4d3002?q=80&w=400&auto=format&fit=crop";
+                    return ResolveVirtualPath(urlHelper, "~/Content/images/web/photo-1515823662972-da6a2e4d3002.jpg");
                 if (categoryName.Contains("Trái Cây"))
-                    return "https://images.unsplash.com/photo-1556679343-c7306c1976bc?q=80&w=400&auto=format&fit=crop";
+                    return ResolveVirtualPath(urlHelper, "~/Content/images/web/photo-1556679343-c7306c1976bc.jpg");
                 if (categoryName.Contains("Đá Xay"))
-                    return "https://images.unsplash.com/photo-1572490122747-3968b75cc699?q=80&w=400&auto=format&fit=crop";
+                    return ResolveVirtualPath(urlHelper, "~/Content/images/web/photo-1572490122747-3968b75cc699.jpg");
             }
-            return "https://images.unsplash.com/photo-1541658016709-82535e94bc69?q=80&w=400&auto=format&fit=crop";
+            return ResolveVirtualPath(urlHelper, "~/Content/images/web/photo-1541658016709-82535e94bc69.jpg");
         }
     }
 }

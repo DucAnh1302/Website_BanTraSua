@@ -12,22 +12,8 @@
 }
 
 @section styles {
-    <link rel="stylesheet" href="@Url.Content("~/assets/css/products.css")" />
-    <style>
-        .product-card {
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-        .product-card:hover {
-            transform: translateY(-6px);
-            box-shadow: 0 15px 30px rgba(0,0,0,0.12) !important;
-        }
-        .price-filter-active {
-            background-color: #d4a373 !important;
-            border-color: #d4a373 !important;
-            color: #fff !important;
-            font-weight: 700;
-        }
-    </style>
+    <link rel="stylesheet" href="@Url.Content("~/Content/css/products.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/css/customer_css/Products.css")" />
 }
 
 @helper GetProductImage(string image, string categoryName)
@@ -125,29 +111,46 @@
                     Hiển thị <strong class="text-primary fs-5">@(Model != null ? Model.Count() : 0)</strong> thức uống
                 </span>
 
+                @{
+                    string sortLabel = "Mới nhất";
+                    if (currentSort == "price-asc") { sortLabel = "Giá: Thấp đến Cao"; }
+                    else if (currentSort == "price-desc") { sortLabel = "Giá: Cao đến Thấp"; }
+                    else if (currentSort == "name-asc") { sortLabel = "Tên: A - Z"; }
+                }
                 <div class="d-flex align-items-center gap-2">
-                    <label for="sortSelect" class="text-nowrap text-secondary mb-0 fw-medium small">Sắp xếp:</label>
-                    <select class="form-select form-select-sm shadow-none border-secondary rounded-2 fw-medium"
-                            id="sortSelect"
-                            style="width: auto; cursor: pointer"
-                            onchange="location = this.value;">
-                        <option value="@Url.Action("Products", "Customer", new { categoryId = currentCat, sort = "newest", priceRange = currentPrice, search = searchKeyword })"
-                                @(currentSort == "newest" ? "selected" : "")>
-                            Mới nhất
-                        </option>
-                        <option value="@Url.Action("Products", "Customer", new { categoryId = currentCat, sort = "price-asc", priceRange = currentPrice, search = searchKeyword })"
-                                @(currentSort == "price-asc" ? "selected" : "")>
-                            Giá: Thấp đến Cao
-                        </option>
-                        <option value="@Url.Action("Products", "Customer", new { categoryId = currentCat, sort = "price-desc", priceRange = currentPrice, search = searchKeyword })"
-                                @(currentSort == "price-desc" ? "selected" : "")>
-                            Giá: Cao đến Thấp
-                        </option>
-                        <option value="@Url.Action("Products", "Customer", new { categoryId = currentCat, sort = "name-asc", priceRange = currentPrice, search = searchKeyword })"
-                                @(currentSort == "name-asc" ? "selected" : "")>
-                            Tên: A - Z
-                        </option>
-                    </select>
+                    <span class="text-nowrap text-secondary mb-0 fw-medium small">Sắp xếp:</span>
+                    <details class="sort-dropdown">
+                        <summary class="btn btn-sm btn-outline-secondary rounded-2 fw-medium d-inline-flex align-items-center gap-2">
+                            <span>@sortLabel</span>
+                            <i class="bi bi-chevron-down small"></i>
+                        </summary>
+                        <ul class="sort-dropdown-menu list-unstyled mb-0 shadow-sm border rounded-2 bg-white">
+                            <li>
+                                <a href="@Url.Action("Products", "Customer", new { categoryId = currentCat, sort = "newest", priceRange = currentPrice, search = searchKeyword })"
+                                   class="sort-dropdown-item @(currentSort == "newest" ? "active" : "")">
+                                    Mới nhất
+                                </a>
+                            </li>
+                            <li>
+                                <a href="@Url.Action("Products", "Customer", new { categoryId = currentCat, sort = "price-asc", priceRange = currentPrice, search = searchKeyword })"
+                                   class="sort-dropdown-item @(currentSort == "price-asc" ? "active" : "")">
+                                    Giá: Thấp đến Cao
+                                </a>
+                            </li>
+                            <li>
+                                <a href="@Url.Action("Products", "Customer", new { categoryId = currentCat, sort = "price-desc", priceRange = currentPrice, search = searchKeyword })"
+                                   class="sort-dropdown-item @(currentSort == "price-desc" ? "active" : "")">
+                                    Giá: Cao đến Thấp
+                                </a>
+                            </li>
+                            <li>
+                                <a href="@Url.Action("Products", "Customer", new { categoryId = currentCat, sort = "name-asc", priceRange = currentPrice, search = searchKeyword })"
+                                   class="sort-dropdown-item @(currentSort == "name-asc" ? "active" : "")">
+                                    Tên: A - Z
+                                </a>
+                            </li>
+                        </ul>
+                    </details>
                 </div>
             </div>
 
@@ -178,7 +181,6 @@
                                 <div class="position-relative overflow-hidden" style="height: 220px;">
                                     <a href="@Url.Action("Details", "Customer", new { id = item.id })">
                                         <img src="@GetProductImage(item.image, catName)"
-                                             onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1541658016709-82535e94bc69?q=80&w=400&auto=format&fit=crop';"
                                              class="w-100 h-100"
                                              alt="@item.name"
                                              style="object-fit: cover;" />

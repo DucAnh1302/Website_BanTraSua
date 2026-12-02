@@ -40,7 +40,7 @@ namespace QL_WebBanTraSua.Controllers
 
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             {
-                TempData["Error"] = "Vui lòng nhập đầy đủ Email và Mật khẩu.";
+                Session["Error"] = "Vui lòng nhập đầy đủ Email và Mật khẩu.";
                 return View();
             }
 
@@ -61,7 +61,7 @@ namespace QL_WebBanTraSua.Controllers
                 );
                 db.SaveChanges();
 
-                TempData["Error"] = "Email hoặc mật khẩu không chính xác.";
+                Session["Error"] = "Email hoặc mật khẩu không chính xác.";
                 return View();
             }
 
@@ -75,7 +75,7 @@ namespace QL_WebBanTraSua.Controllers
                 );
                 db.SaveChanges();
 
-                TempData["Error"] = "Tài khoản của bạn đang bị khóa. Vui lòng liên hệ Quản trị viên.";
+                Session["Error"] = "Tài khoản của bạn đang bị khóa. Vui lòng liên hệ Quản trị viên.";
                 return View();
             }
 
@@ -100,7 +100,7 @@ namespace QL_WebBanTraSua.Controllers
                 );
                 db.SaveChanges();
 
-                TempData["Success"] = "Mật khẩu hợp lệ! Vui lòng nhập mã OTP 6 chữ số để hoàn tất xác thực.";
+                Session["Success"] = "Mật khẩu hợp lệ! Vui lòng nhập mã OTP 6 chữ số để hoàn tất xác thực.";
                 return RedirectToAction("XacThucOtp");
             }
 
@@ -123,7 +123,7 @@ namespace QL_WebBanTraSua.Controllers
         {
             if (Session["OtpUserId"] == null)
             {
-                TempData["Error"] = "Phiên xác thực OTP không tồn tại. Vui lòng đăng nhập lại.";
+                Session["Error"] = "Phiên xác thực OTP không tồn tại. Vui lòng đăng nhập lại.";
                 return RedirectToAction("DangNhap");
             }
 
@@ -132,7 +132,7 @@ namespace QL_WebBanTraSua.Controllers
             if (user == null || !user.status)
             {
                 ClearOtpSession();
-                TempData["Error"] = "Tài khoản không hợp lệ hoặc đã bị khóa.";
+                Session["Error"] = "Tài khoản không hợp lệ hoặc đã bị khóa.";
                 return RedirectToAction("DangNhap");
             }
 
@@ -150,7 +150,7 @@ namespace QL_WebBanTraSua.Controllers
         {
             if (Session["OtpUserId"] == null || Session["OtpCode"] == null || Session["OtpExpiresAt"] == null)
             {
-                TempData["Error"] = "Phiên xác thực OTP đã hết hạn. Vui lòng đăng nhập lại.";
+                Session["Error"] = "Phiên xác thực OTP đã hết hạn. Vui lòng đăng nhập lại.";
                 return RedirectToAction("DangNhap");
             }
 
@@ -163,7 +163,7 @@ namespace QL_WebBanTraSua.Controllers
             if (user == null || !user.status)
             {
                 ClearOtpSession();
-                TempData["Error"] = "Tài khoản không tồn tại hoặc đã bị khóa.";
+                Session["Error"] = "Tài khoản không tồn tại hoặc đã bị khóa.";
                 return RedirectToAction("DangNhap");
             }
 
@@ -177,7 +177,7 @@ namespace QL_WebBanTraSua.Controllers
                 );
                 db.SaveChanges();
 
-                TempData["Error"] = "Mã OTP đã hết hạn (quá 10 phút). Vui lòng bấm 'Gửi lại mã OTP mới'.";
+                Session["Error"] = "Mã OTP đã hết hạn (quá 10 phút). Vui lòng bấm 'Gửi lại mã OTP mới'.";
                 return RedirectToAction("XacThucOtp");
             }
 
@@ -192,7 +192,7 @@ namespace QL_WebBanTraSua.Controllers
                 );
                 db.SaveChanges();
 
-                TempData["Error"] = "Mã OTP không chính xác. Vui lòng kiểm tra và thử lại.";
+                Session["Error"] = "Mã OTP không chính xác. Vui lòng kiểm tra và thử lại.";
                 return RedirectToAction("XacThucOtp");
             }
 
@@ -207,7 +207,7 @@ namespace QL_WebBanTraSua.Controllers
             );
             db.SaveChanges();
 
-            TempData["Success"] = "Xác thực OTP thành công! Chào mừng " + user.name + ".";
+            Session["Success"] = "Xác thực OTP thành công! Chào mừng " + user.name + ".";
             return CompleteLoginAndRedirect(user, returnUrl);
         }
 
@@ -240,7 +240,7 @@ namespace QL_WebBanTraSua.Controllers
             );
             db.SaveChanges();
 
-            TempData["Success"] = "Đã tạo mã OTP 6 chữ số mới!";
+            Session["Success"] = "Đã tạo mã OTP 6 chữ số mới!";
             return RedirectToAction("XacThucOtp");
         }
 
@@ -262,26 +262,26 @@ namespace QL_WebBanTraSua.Controllers
 
             if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             {
-                TempData["Error"] = "Vui lòng nhập đầy đủ Họ tên, Email và Mật khẩu.";
+                Session["Error"] = "Vui lòng nhập đầy đủ Họ tên, Email và Mật khẩu.";
                 return View();
             }
 
             string cleanEmail = email.Trim();
             if (db.users.Any(u => u.email.ToLower() == cleanEmail.ToLower()))
             {
-                TempData["Error"] = "Email này đã được sử dụng cho một tài khoản khác.";
+                Session["Error"] = "Email này đã được sử dụng cho một tài khoản khác.";
                 return View();
             }
 
             if (password.Length < 6)
             {
-                TempData["Error"] = "Mật khẩu phải có ít nhất 6 ký tự.";
+                Session["Error"] = "Mật khẩu phải có ít nhất 6 ký tự.";
                 return View();
             }
 
             if (password != confirm_password)
             {
-                TempData["Error"] = "Xác nhận mật khẩu không khớp.";
+                Session["Error"] = "Xác nhận mật khẩu không khớp.";
                 return View();
             }
 
@@ -310,7 +310,7 @@ namespace QL_WebBanTraSua.Controllers
             );
             db.SaveChanges();
 
-            TempData["Success"] = "Đăng ký thành công! Chào mừng " + newCustomer.name + " đến với TeaBloom.";
+            Session["Success"] = "Đăng ký thành công! Chào mừng " + newCustomer.name + " đến với TeaBloom.";
             return CompleteLoginAndRedirect(newCustomer, null);
         }
 
@@ -344,7 +344,7 @@ namespace QL_WebBanTraSua.Controllers
             Session["CustomerPhone"] = null;
             Session["CustomerEmail"] = null;
 
-            TempData["Success"] = "Bạn đã đăng xuất thành công.";
+            Session["Success"] = "Bạn đã đăng xuất thành công.";
             return RedirectToAction("Index", "Customer");
         }
 

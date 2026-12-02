@@ -78,7 +78,7 @@ namespace QL_WebBanTraSua.Controllers
         }
 
         // ========================================================
-        // 1. MÀN HÌNH BÁN HÀNG POS CHÍNH (2 CỘT FULL-WIDTH, 0% JS)
+        // 1. MÀN HÌNH BÁN HÀNG POS CHÍNH
         // ========================================================
         public ActionResult Index(string search, long? categoryId, long? chonMonId, string panel)
         {
@@ -211,7 +211,7 @@ namespace QL_WebBanTraSua.Controllers
 
             if (variant == null || variant.product == null || !variant.product.is_active)
             {
-                TempData["Error"] = "Món nước không tồn tại hoặc đang ngừng phục vụ.";
+                Session["Error"] = "Món nước không tồn tại hoặc đang ngừng phục vụ.";
                 return RedirectToAction("Index", new { search = search, categoryId = categoryId });
             }
 
@@ -222,7 +222,7 @@ namespace QL_WebBanTraSua.Controllers
                 var outOfStockTopNames = dbTops.Where(InventoryService.IsToppingOutOfStock).Select(t => t.name).ToList();
                 if (outOfStockTopNames.Count > 0)
                 {
-                    TempData["Error"] = "Topping '" + string.Join(", ", outOfStockTopNames) + "' đã hết nguyên liệu kho.";
+                    Session["Error"] = "Topping '" + string.Join(", ", outOfStockTopNames) + "' đã hết nguyên liệu kho.";
                     return RedirectToAction("Index", new { search = search, categoryId = categoryId, chonMonId = variant.product_id });
                 }
 
@@ -268,7 +268,7 @@ namespace QL_WebBanTraSua.Controllers
             }
 
             Session[PosCartSessionKey] = cart;
-            TempData["Success"] = "Đã thêm '" + variant.product.name + " (" + variant.size + ")' vào đơn POS.";
+            Session["Success"] = "Đã thêm '" + variant.product.name + " (" + variant.size + ")' vào đơn POS.";
             return RedirectToAction("Index", new { search = search, categoryId = categoryId });
         }
 
@@ -314,12 +314,12 @@ namespace QL_WebBanTraSua.Controllers
             Session[PosCartSessionKey] = new List<CartItem>();
             Session[PosVoucherIdSessionKey] = null;
             Session[PosStateSessionKey] = new PosCheckoutState();
-            TempData["Success"] = "Đã làm trống đơn hiện tại.";
+            Session["Success"] = "Đã làm trống đơn hiện tại.";
             return RedirectToAction("Index");
         }
 
         // ========================================================
-        // 3. VOUCHER, TRA CỨU KHÁCH HÀNG & TÍNH TIỀN THỐI (0% JS)
+        // 3. VOUCHER, TRA CỨU KHÁCH HÀNG & TÍNH TIỀN THỐI 
         // ========================================================
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -328,7 +328,7 @@ namespace QL_WebBanTraSua.Controllers
             var cart = GetPosCart();
             if (cart.Count == 0)
             {
-                TempData["Error"] = "Đơn POS đang trống, hãy thêm món trước khi áp dụng mã giảm giá.";
+                Session["Error"] = "Đơn POS đang trống, hãy thêm món trước khi áp dụng mã giảm giá.";
                 return RedirectToAction("Index");
             }
 
@@ -340,12 +340,12 @@ namespace QL_WebBanTraSua.Controllers
             var voucher = InventoryService.EvaluateVoucher(db, code, subtotal, state.MatchedCustomerTier, out discount, out error);
             if (voucher == null)
             {
-                TempData["Error"] = error;
+                Session["Error"] = error;
                 return RedirectToAction("Index");
             }
 
             Session[PosVoucherIdSessionKey] = voucher.id;
-            TempData["Success"] = string.Format("Áp dụng mã {0} thành công! Giảm {1:N0}đ.", voucher.code, discount);
+            Session["Success"] = string.Format("Áp dụng mã {0} thành công! Giảm {1:N0}đ.", voucher.code, discount);
             return RedirectToAction("Index");
         }
 
@@ -354,7 +354,7 @@ namespace QL_WebBanTraSua.Controllers
         public ActionResult GoVoucher()
         {
             Session[PosVoucherIdSessionKey] = null;
-            TempData["Success"] = "Đã gỡ mã giảm giá khỏi đơn POS.";
+            Session["Success"] = "Đã gỡ mã giảm giá khỏi đơn POS.";
             return RedirectToAction("Index");
         }
 
@@ -375,7 +375,7 @@ namespace QL_WebBanTraSua.Controllers
                 state.MatchedCustomerPoints = 0;
                 state.IsNewCustomerWillCreate = false;
                 Session[PosStateSessionKey] = state;
-                TempData["Success"] = "Đã đặt khách vãng lai (không gắn SĐT).";
+                Session["Success"] = "Đã đặt khách vãng lai (không gắn SĐT).";
                 return RedirectToAction("Index");
             }
 
@@ -388,7 +388,7 @@ namespace QL_WebBanTraSua.Controllers
                 state.MatchedCustomerTier = existing.tier;
                 state.MatchedCustomerPoints = existing.points;
                 state.IsNewCustomerWillCreate = false;
-                TempData["Success"] = "Tìm thấy hội viên: " + existing.name + " (Hạng " + existing.tier + " - " + existing.points + " điểm).";
+                Session["Success"] = "Tìm thấy hội viên: " + existing.name + " (Hạng " + existing.tier + " - " + existing.points + " điểm).";
             }
             else
             {
@@ -396,7 +396,7 @@ namespace QL_WebBanTraSua.Controllers
                 state.MatchedCustomerTier = "Đồng";
                 state.MatchedCustomerPoints = 0;
                 state.IsNewCustomerWillCreate = true;
-                TempData["Success"] = "SĐT " + cleanPhone + " chưa có tài khoản — hệ thống sẽ tự tạo khách thành viên mới khi chốt đơn.";
+                Session["Success"] = "SĐT " + cleanPhone + " chưa có tài khoản — hệ thống sẽ tự tạo khách thành viên mới khi chốt đơn.";
             }
 
             Session[PosStateSessionKey] = state;
@@ -419,20 +419,20 @@ namespace QL_WebBanTraSua.Controllers
             {
                 if (!state.AmountGiven.HasValue || state.AmountGiven.Value <= 0)
                 {
-                    TempData["Error"] = "Vui lòng nhập số tiền khách đưa để tính tiền thối.";
+                    Session["Error"] = "Vui lòng nhập số tiền khách đưa để tính tiền thối.";
                 }
                 else if (state.AmountGiven.Value < finalTotal)
                 {
-                    TempData["Error"] = string.Format("Khách đưa thiếu {0:N0}đ so với tổng thanh toán {1:N0}đ.", finalTotal - state.AmountGiven.Value, finalTotal);
+                    Session["Error"] = string.Format("Khách đưa thiếu {0:N0}đ so với tổng thanh toán {1:N0}đ.", finalTotal - state.AmountGiven.Value, finalTotal);
                 }
                 else
                 {
-                    TempData["Success"] = string.Format("Tiền khách đưa: {0:N0}đ | Tiền thối lại khách: {1:N0}đ.", state.AmountGiven.Value, state.AmountGiven.Value - finalTotal);
+                    Session["Success"] = string.Format("Tiền khách đưa: {0:N0}đ | Tiền thối lại khách: {1:N0}đ.", state.AmountGiven.Value, state.AmountGiven.Value - finalTotal);
                 }
             }
             else
             {
-                TempData["Success"] = "Đã chọn thanh toán Chuyển khoản VietQR.";
+                Session["Success"] = "Đã chọn thanh toán Chuyển khoản VietQR.";
             }
 
             Session[PosStateSessionKey] = state;
@@ -453,21 +453,21 @@ namespace QL_WebBanTraSua.Controllers
             var currentShift = GetCurrentOpenShift();
             if (currentShift == null)
             {
-                TempData["Error"] = "Thu ngân chưa Mở ca làm việc két tiền! Vui lòng mở ca trước khi thanh toán đơn hàng.";
+                Session["Error"] = "Thu ngân chưa Mở ca làm việc két tiền! Vui lòng mở ca trước khi thanh toán đơn hàng.";
                 return RedirectToAction("Index", new { panel = "moca" });
             }
 
             var cart = GetPosCart();
             if (cart.Count == 0)
             {
-                TempData["Error"] = "Chưa có sản phẩm nào trong đơn POS.";
+                Session["Error"] = "Chưa có sản phẩm nào trong đơn POS.";
                 return RedirectToAction("Index");
             }
 
             string shortage = InventoryService.FindShortageForCart(db, cart);
             if (!string.IsNullOrEmpty(shortage))
             {
-                TempData["Error"] = "Không đủ nguyên liệu pha chế trong kho: " + shortage;
+                Session["Error"] = "Không đủ nguyên liệu pha chế trong kho: " + shortage;
                 return RedirectToAction("Index");
             }
 
@@ -486,7 +486,7 @@ namespace QL_WebBanTraSua.Controllers
                     voucherEntity = InventoryService.EvaluateVoucher(db, v.code, subtotal, customer != null ? customer.tier : state.MatchedCustomerTier, out discount, out vErr);
                     if (voucherEntity == null)
                     {
-                        TempData["Error"] = vErr;
+                        Session["Error"] = vErr;
                         return RedirectToAction("Index");
                     }
                 }
@@ -499,7 +499,7 @@ namespace QL_WebBanTraSua.Controllers
             {
                 if (!state.AmountGiven.HasValue || state.AmountGiven.Value < finalTotal)
                 {
-                    TempData["Error"] = string.Format("Số tiền khách đưa chưa đủ! Tổng đơn cần thanh toán là {0:N0}đ.", finalTotal);
+                    Session["Error"] = string.Format("Số tiền khách đưa chưa đủ! Tổng đơn cần thanh toán là {0:N0}đ.", finalTotal);
                     return RedirectToAction("Index");
                 }
             }
@@ -613,7 +613,7 @@ namespace QL_WebBanTraSua.Controllers
                 catch (Exception ex)
                 {
                     tx.Rollback();
-                    TempData["Error"] = "Không thể hoàn tất đơn POS: " + ex.Message;
+                    Session["Error"] = "Không thể hoàn tất đơn POS: " + ex.Message;
                     return RedirectToAction("Index");
                 }
             }
@@ -621,12 +621,12 @@ namespace QL_WebBanTraSua.Controllers
             if (isCash)
             {
                 decimal givenVal = state.AmountGiven ?? finalTotal;
-                TempData["CashGiven"] = givenVal;
-                TempData["CashChange"] = Math.Max(0m, givenVal - finalTotal);
+                Session["CashGiven"] = givenVal;
+                Session["CashChange"] = Math.Max(0m, givenVal - finalTotal);
                 Session[PosCartSessionKey] = new List<CartItem>();
                 Session[PosVoucherIdSessionKey] = null;
                 Session[PosStateSessionKey] = new PosCheckoutState();
-                TempData["Success"] = "Thanh toán tiền mặt đơn POS #" + createdOrder.id + " thành công!";
+                Session["Success"] = "Thanh toán tiền mặt đơn POS #" + createdOrder.id + " thành công!";
                 return RedirectToAction("ThanhToanThanhCong", new { id = createdOrder.id });
             }
             else
@@ -642,7 +642,7 @@ namespace QL_WebBanTraSua.Controllers
             }
         }
 
-        // Màn hình quét QR VietQR thuần thẻ <img> (không JS/Ajax)
+        // Màn hình quét QR VietQR
         public ActionResult XacNhanChuyenKhoan(long id)
         {
             ViewBag.ActiveMenu = "BanHang";
@@ -653,7 +653,7 @@ namespace QL_WebBanTraSua.Controllers
 
             if (ord == null)
             {
-                TempData["Error"] = "Không tìm thấy đơn chuyển khoản #" + id;
+                Session["Error"] = "Không tìm thấy đơn chuyển khoản #" + id;
                 return RedirectToAction("Index");
             }
 
@@ -684,7 +684,7 @@ namespace QL_WebBanTraSua.Controllers
             var currentShift = GetCurrentOpenShift();
             if (currentShift == null)
             {
-                TempData["Error"] = "Không có ca làm việc nào đang mở để ghi nhận doanh thu chuyển khoản.";
+                Session["Error"] = "Không có ca làm việc nào đang mở để ghi nhận doanh thu chuyển khoản.";
                 return RedirectToAction("XacNhanChuyenKhoan", new { id = id });
             }
 
@@ -696,7 +696,7 @@ namespace QL_WebBanTraSua.Controllers
 
             if (ord == null)
             {
-                TempData["Error"] = "Không tìm thấy đơn #" + id;
+                Session["Error"] = "Không tìm thấy đơn #" + id;
                 return RedirectToAction("Index");
             }
 
@@ -756,12 +756,12 @@ namespace QL_WebBanTraSua.Controllers
                 catch (Exception ex)
                 {
                     tx.Rollback();
-                    TempData["Error"] = "Lỗi xác nhận thanh toán: " + ex.Message;
+                    Session["Error"] = "Lỗi xác nhận thanh toán: " + ex.Message;
                     return RedirectToAction("XacNhanChuyenKhoan", new { id = id });
                 }
             }
 
-            TempData["Success"] = "Đã xác nhận nhận tiền chuyển khoản VietQR đơn #" + ord.id + "!";
+            Session["Success"] = "Đã xác nhận nhận tiền chuyển khoản VietQR đơn #" + ord.id + "!";
             return RedirectToAction("ThanhToanThanhCong", new { id = ord.id });
         }
 
@@ -776,7 +776,7 @@ namespace QL_WebBanTraSua.Controllers
                 ord.updated_at = DateTime.Now;
                 Session["PendingPosVoucher_" + ord.id] = null;
                 db.SaveChanges();
-                TempData["Success"] = "Đã hủy giao dịch chờ chuyển khoản #" + id + " (chưa trừ kho).";
+                Session["Success"] = "Đã hủy giao dịch chờ chuyển khoản #" + id + " (chưa trừ kho).";
             }
             return RedirectToAction("Index");
         }
@@ -792,7 +792,7 @@ namespace QL_WebBanTraSua.Controllers
 
             if (ord == null)
             {
-                TempData["Error"] = "Không tìm thấy đơn hàng #" + id;
+                Session["Error"] = "Không tìm thấy đơn hàng #" + id;
                 return RedirectToAction("Index");
             }
 
@@ -809,7 +809,7 @@ namespace QL_WebBanTraSua.Controllers
 
             if (ord == null)
             {
-                TempData["Error"] = "Không tìm thấy hóa đơn #" + id;
+                Session["Error"] = "Không tìm thấy hóa đơn #" + id;
                 return RedirectToAction("Index");
             }
 
@@ -840,14 +840,14 @@ namespace QL_WebBanTraSua.Controllers
         {
             if (opening_cash < 0)
             {
-                TempData["Error"] = "Tiền mặt đầu ca không được âm.";
+                Session["Error"] = "Tiền mặt đầu ca không được âm.";
                 return RedirectToAction("Index", new { panel = "moca" });
             }
 
             var existingOpen = GetCurrentOpenShift();
             if (existingOpen != null)
             {
-                TempData["Error"] = "Hiện đang có ca chưa kết thúc (" + existingOpen.shift_code + ").";
+                Session["Error"] = "Hiện đang có ca chưa kết thúc (" + existingOpen.shift_code + ").";
                 return RedirectToAction("Index");
             }
 
@@ -889,7 +889,7 @@ namespace QL_WebBanTraSua.Controllers
             );
             db.SaveChanges();
 
-            TempData["Success"] = string.Format("Đã mở ca {0} thành công! Tiền bàn giao đầu ca: {1:N0}đ.", shiftCode, opening_cash);
+            Session["Success"] = string.Format("Đã mở ca {0} thành công! Tiền bàn giao đầu ca: {1:N0}đ.", shiftCode, opening_cash);
             return RedirectToAction("Index");
         }
 
@@ -926,13 +926,13 @@ namespace QL_WebBanTraSua.Controllers
             var shift = db.pos_shifts.Include(s => s.user).FirstOrDefault(s => s.id == shift_id && s.status == "open");
             if (shift == null)
             {
-                TempData["Error"] = "Ca làm việc không tồn tại hoặc đã được kết thúc trước đó.";
+                Session["Error"] = "Ca làm việc không tồn tại hoặc đã được kết thúc trước đó.";
                 return RedirectToAction("KetCa");
             }
 
             if (actual_cash < 0)
             {
-                TempData["Error"] = "Số tiền thực tế kiểm đếm không được âm.";
+                Session["Error"] = "Số tiền thực tế kiểm đếm không được âm.";
                 return RedirectToAction("KetCa", new { shiftId = shift_id });
             }
 
@@ -959,7 +959,7 @@ namespace QL_WebBanTraSua.Controllers
             );
             db.SaveChanges();
 
-            TempData["Success"] = string.Format("Đã kết ca {0}! Kết quả kiểm kê két: {1}.", shift.shift_code, diffText);
+            Session["Success"] = string.Format("Đã kết ca {0}! Kết quả kiểm kê két: {1}.", shift.shift_code, diffText);
             return RedirectToAction("KetCa", new { shiftId = shift.id });
         }
 
@@ -989,7 +989,7 @@ namespace QL_WebBanTraSua.Controllers
 
             if (ord == null)
             {
-                TempData["Error"] = "Không tìm thấy đơn hàng #" + id;
+                Session["Error"] = "Không tìm thấy đơn hàng #" + id;
                 return RedirectToAction("Index");
             }
 
@@ -1007,19 +1007,19 @@ namespace QL_WebBanTraSua.Controllers
 
             if (ord == null)
             {
-                TempData["Error"] = "Không tìm thấy đơn hàng #" + id;
+                Session["Error"] = "Không tìm thấy đơn hàng #" + id;
                 return RedirectToAction("Index");
             }
 
             if (ord.order_status == "cancelled")
             {
-                TempData["Error"] = "Đơn hàng #" + id + " đã bị hủy trước đó.";
+                Session["Error"] = "Đơn hàng #" + id + " đã bị hủy trước đó.";
                 return RedirectToAction("Index");
             }
 
             if (string.IsNullOrWhiteSpace(cancel_reason))
             {
-                TempData["Error"] = "Vui lòng nhập lý do hủy đơn.";
+                Session["Error"] = "Vui lòng nhập lý do hủy đơn.";
                 return RedirectToAction("HuyDon", new { id = id });
             }
 
@@ -1040,7 +1040,7 @@ namespace QL_WebBanTraSua.Controllers
                 );
                 db.SaveChanges();
 
-                TempData["Error"] = "Xác thực Quản lý thất bại! Chỉ tài khoản Quản trị viên (Admin) hợp lệ mới được duyệt hủy đơn đã thu tiền.";
+                Session["Error"] = "Xác thực Quản lý thất bại! Chỉ tài khoản Quản trị viên (Admin) hợp lệ mới được duyệt hủy đơn đã thu tiền.";
                 return RedirectToAction("HuyDon", new { id = id });
             }
 
@@ -1080,7 +1080,7 @@ namespace QL_WebBanTraSua.Controllers
             );
             db.SaveChanges();
 
-            TempData["Success"] = "Quản lý " + manager.name + " đã duyệt hủy Đơn #" + ord.id + "! Nguyên liệu đã được hoàn trả lại kho.";
+            Session["Success"] = "Quản lý " + manager.name + " đã duyệt hủy Đơn #" + ord.id + "! Nguyên liệu đã được hoàn trả lại kho.";
             return RedirectToAction("Index");
         }
 
@@ -1139,7 +1139,7 @@ namespace QL_WebBanTraSua.Controllers
 
             if (ord == null)
             {
-                TempData["Error"] = "Không tìm thấy đơn hàng #" + id;
+                Session["Error"] = "Không tìm thấy đơn hàng #" + id;
                 return RedirectToAction("DonOnline");
             }
 
@@ -1156,7 +1156,7 @@ namespace QL_WebBanTraSua.Controllers
 
             if (ord == null)
             {
-                TempData["Error"] = "Không tìm thấy đơn hàng #" + id;
+                Session["Error"] = "Không tìm thấy đơn hàng #" + id;
                 return RedirectToAction("DonOnline");
             }
 
@@ -1191,7 +1191,7 @@ namespace QL_WebBanTraSua.Controllers
             );
             db.SaveChanges();
 
-            TempData["Success"] = "Đã cập nhật đơn hàng #" + ord.id + " thành công!";
+            Session["Success"] = "Đã cập nhật đơn hàng #" + ord.id + " thành công!";
             return RedirectToAction("ChiTietDonOnline", new { id = id });
         }
 

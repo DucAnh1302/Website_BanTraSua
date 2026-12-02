@@ -13,6 +13,10 @@
     string customerPhone = Session["CustomerPhone"] as string ?? "";
 }
 
+@section styles {
+    <link rel="stylesheet" href="@Url.Content("~/Content/css/customer_css/Checkout.css")" />
+}
+
 <main class="container py-5 mt-3">
     <!-- Breadcrumb -->
     <nav aria-label="breadcrumb" class="mb-4">
@@ -23,35 +27,50 @@
         </ol>
     </nav>
 
-    @if (TempData["VoucherError"] != null)
+    @if (Session["VoucherError"] != null)
     {
-        <div class="alert alert-danger alert-dismissible fade show rounded-3 shadow-sm mb-4" role="alert">
-            <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["VoucherError"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        var voucherErr = Session["VoucherError"];
+        Session.Remove("VoucherError");
+        <div class="mb-4">
+            <input type="checkbox" id="closeVoucherError" class="alert-dismiss-checkbox" />
+            <div class="alert alert-danger alert-dismissible rounded-3 shadow-sm mb-0" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i> @voucherErr
+                <label for="closeVoucherError" class="btn-close" aria-label="Đóng"></label>
+            </div>
         </div>
     }
-    @if (TempData["VoucherSuccess"] != null)
+    @if (Session["VoucherSuccess"] != null)
     {
-        <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm mb-4" role="alert">
-            <i class="bi bi-check-circle-fill me-2"></i> @TempData["VoucherSuccess"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        var voucherOk = Session["VoucherSuccess"];
+        Session.Remove("VoucherSuccess");
+        <div class="mb-4">
+            <input type="checkbox" id="closeVoucherSuccess" class="alert-dismiss-checkbox" />
+            <div class="alert alert-success alert-dismissible rounded-3 shadow-sm mb-0" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i> @voucherOk
+                <label for="closeVoucherSuccess" class="btn-close" aria-label="Đóng"></label>
+            </div>
         </div>
     }
-    @if (TempData["CheckoutError"] != null)
+    @if (Session["CheckoutError"] != null)
     {
-        <div class="alert alert-danger alert-dismissible fade show rounded-3 shadow-sm mb-4" role="alert">
-            <i class="bi bi-x-circle-fill me-2"></i> @TempData["CheckoutError"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        var checkoutErr = Session["CheckoutError"];
+        Session.Remove("CheckoutError");
+        <div class="mb-4">
+            <input type="checkbox" id="closeCheckoutError" class="alert-dismiss-checkbox" />
+            <div class="alert alert-danger alert-dismissible rounded-3 shadow-sm mb-0" role="alert">
+                <i class="bi bi-x-circle-fill me-2"></i> @checkoutErr
+                <label for="closeCheckoutError" class="btn-close" aria-label="Đóng"></label>
+            </div>
         </div>
     }
 
-    <div class="row g-5">
-        <!-- Cột trái: Form thông tin -->
-        <div class="col-lg-7">
-            @using (Html.BeginForm("DatHang", "Customer", FormMethod.Post, new { id = "checkout-form" }))
-            {
-                @Html.AntiForgeryToken()
+    @using (Html.BeginForm("DatHang", "Customer", FormMethod.Post, new { id = "checkout-form" }))
+    {
+        @Html.AntiForgeryToken()
 
+        <div class="row g-5">
+            <!-- Cột trái: Form thông tin -->
+            <div class="col-lg-7">
                 <h4 class="text-uppercase fw-bold mb-3 text-dark">
                     <i class="bi bi-person-lines-fill me-2 text-primary"></i>1. Thông Tin Nhận Hàng
                 </h4>
@@ -144,121 +163,100 @@
                         </label>
                     </div>
                 </div>
-            }
-        </div>
+            </div>
 
-        <!-- Cột phải: Đơn hàng tóm tắt & Voucher -->
-        <div class="col-lg-5">
-            <div class="bg-white p-4 rounded-4 border shadow-sm sticky-top" style="top: 85px;">
-                <h5 class="text-uppercase fw-bold mb-3 border-bottom pb-3 text-dark">
-                    <i class="bi bi-receipt me-2 text-primary"></i>Đơn Hàng (@Model.Sum(i => i.Quantity) món)
-                </h5>
+            <!-- Cột phải: Đơn hàng tóm tắt & Voucher -->
+            <div class="col-lg-5">
+                <div class="bg-white p-4 rounded-4 border shadow-sm sticky-top" style="top: 85px;">
+                    <h5 class="text-uppercase fw-bold mb-3 border-bottom pb-3 text-dark">
+                        <i class="bi bi-receipt me-2 text-primary"></i>Đơn Hàng (@Model.Sum(i => i.Quantity) món)
+                    </h5>
 
-                <div class="mb-3 overflow-auto pe-1" style="max-height: 280px;">
-                    @foreach (var item in Model)
-                    {
-                        <div class="d-flex justify-content-between align-items-start mb-3 border-bottom pb-2">
-                            <div>
-                                <h6 class="fw-bold mb-1 text-dark">@item.ProductName</h6>
-                                <p class="text-muted small mb-0">
-                                    Size @item.Size, Đường @(item.SugarLevel)%, Đá @(item.IceOption)
-                                </p>
-                                @if (item.Toppings != null && item.Toppings.Any())
-                                {
-                                    <p class="text-primary small mb-0">
-                                        + @string.Join(", ", item.Toppings.Select(t => t.Name))
+                    <div class="mb-3 overflow-auto pe-1" style="max-height: 280px;">
+                        @foreach (var item in Model)
+                        {
+                            <div class="d-flex justify-content-between align-items-start mb-3 border-bottom pb-2">
+                                <div>
+                                    <h6 class="fw-bold mb-1 text-dark">@item.ProductName</h6>
+                                    <p class="text-muted small mb-0">
+                                        Size @item.Size, Đường @(item.SugarLevel)%, Đá @(item.IceOption)
                                     </p>
-                                }
-                                <span class="badge bg-secondary">SL: @item.Quantity</span>
+                                    @if (item.Toppings != null && item.Toppings.Any())
+                                    {
+                                        <p class="text-primary small mb-0">
+                                            + @string.Join(", ", item.Toppings.Select(t => t.Name))
+                                        </p>
+                                    }
+                                    <span class="badge bg-secondary">SL: @item.Quantity</span>
+                                </div>
+                                <span class="fw-bold text-dark">@string.Format("{0:N0}₫", item.TotalPrice)</span>
                             </div>
-                            <span class="fw-bold text-dark">@string.Format("{0:N0}₫", item.TotalPrice)</span>
-                        </div>
-                    }
-                </div>
-
-                <!-- Form áp dụng Voucher -->
-                <div class="mb-4">
-                    <label class="form-label text-muted small fw-semibold">Mã khuyến mãi / Voucher</label>
-                    @using (Html.BeginForm("ApDungVoucher", "Customer", FormMethod.Post, new { @class = "input-group", id = "voucher-form" }))
-                    {
-                        <input type="hidden" name="shipping_name" id="v_shipping_name" />
-                        <input type="hidden" name="shipping_phone" id="v_shipping_phone" />
-                        <input type="hidden" name="shipping_email" id="v_shipping_email" />
-                        <input type="hidden" name="shipping_address" id="v_shipping_address" />
-                        <input type="hidden" name="checkout_note" id="v_checkout_note" />
-                        <input type="text"
-                               name="voucherCode"
-                               class="form-control"
-                               placeholder="Ví dụ: TET2026, CHAO2026..."
-                               value="@(appliedVoucher != null ? appliedVoucher.code : "")"
-                               @(appliedVoucher != null ? "readonly" : "") />
-                        if (appliedVoucher != null)
-                        {
-                            <a href="@Url.Action("HuyVoucher", "Customer")" class="btn btn-outline-danger" type="button">Hủy</a>
                         }
-                        else
+                    </div>
+
+                    <!-- Áp dụng Voucher dùng HTML5 formaction (0% JS) -->
+                    <div class="mb-4">
+                        <label class="form-label text-muted small fw-semibold">Mã khuyến mãi / Voucher</label>
+                        <div class="input-group">
+                            <input type="text"
+                                   name="voucherCode"
+                                   class="form-control"
+                                   placeholder="Ví dụ: TET2026, CHAO2026..."
+                                   value="@(appliedVoucher != null ? appliedVoucher.code : "")"
+                                   @(appliedVoucher != null ? "readonly" : "") />
+                            @if (appliedVoucher != null)
+                            {
+                                <a href="@Url.Action("HuyVoucher", "Customer")" class="btn btn-outline-danger">Hủy</a>
+                            }
+                            else
+                            {
+                                <button class="btn btn-primary fw-bold"
+                                        type="submit"
+                                        formaction="@Url.Action("ApDungVoucher", "Customer")"
+                                        formnovalidate>
+                                    Áp dụng
+                                </button>
+                            }
+                        </div>
+                        @if (appliedVoucher != null)
                         {
-                            <button class="btn btn-primary fw-bold" type="submit">Áp dụng</button>
+                            <div class="small text-success mt-1">
+                                <i class="bi bi-tag-fill me-1"></i>Đã áp dụng mã <strong>@appliedVoucher.code</strong>: @appliedVoucher.name
+                            </div>
                         }
-                    }
-                    @if (appliedVoucher != null)
-                    {
-                        <div class="small text-success mt-1">
-                            <i class="bi bi-tag-fill me-1"></i>Đã áp dụng mã <strong>@appliedVoucher.code</strong>: @appliedVoucher.name
+                    </div>
+
+                    <div class="border-top pt-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Tạm tính:</span>
+                            <span class="fw-bold">@string.Format("{0:N0}₫", subtotal)</span>
                         </div>
-                    }
-                </div>
 
-                <div class="border-top pt-3">
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Tạm tính:</span>
-                        <span class="fw-bold">@string.Format("{0:N0}₫", subtotal)</span>
-                    </div>
-
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Phí giao hàng:</span>
-                        <span class="fw-bold text-success">@string.Format("{0:N0}₫", shipping)</span>
-                    </div>
-
-                    @if (discount > 0)
-                    {
-                        <div class="d-flex justify-content-between mb-2 text-danger">
-                            <span>Giảm giá Voucher:</span>
-                            <span class="fw-bold">-@string.Format("{0:N0}₫", discount)</span>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Phí giao hàng:</span>
+                            <span class="fw-bold text-success">@string.Format("{0:N0}₫", shipping)</span>
                         </div>
-                    }
 
-                    <div class="d-flex justify-content-between align-items-center mb-4 border-top pt-3">
-                        <span class="text-dark fw-bold fs-5">Tổng thanh toán:</span>
-                        <span class="fw-bolder fs-3 text-primary">@string.Format("{0:N0}₫", total)</span>
+                        @if (discount > 0)
+                        {
+                            <div class="d-flex justify-content-between mb-2 text-danger">
+                                <span>Giảm giá Voucher:</span>
+                                <span class="fw-bold">-@string.Format("{0:N0}₫", discount)</span>
+                            </div>
+                        }
+
+                        <div class="d-flex justify-content-between align-items-center mb-4 border-top pt-3">
+                            <span class="text-dark fw-bold fs-5">Tổng thanh toán:</span>
+                            <span class="fw-bolder fs-3 text-primary">@string.Format("{0:N0}₫", total)</span>
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-primary w-100 py-3 rounded-pill text-uppercase fw-bold fs-6 shadow">
+                            <i class="bi bi-bag-check-fill me-2"></i>Xác Nhận Đặt Hàng Ngay
+                        </button>
                     </div>
-
-                    <button type="submit"
-                            form="checkout-form"
-                            class="btn btn-primary w-100 py-3 rounded-pill text-uppercase fw-bold fs-6 shadow">
-                        <i class="bi bi-bag-check-fill me-2"></i>Xác Nhận Đặt Hàng Ngay
-                    </button>
                 </div>
             </div>
         </div>
-    </div>
+    }
 </main>
-
-
-@section scripts {
-<script>
-    document.getElementById('voucher-form')?.addEventListener('submit', function () {
-        var nameInput = document.querySelector('input[name="shipping_name"]');
-        var phoneInput = document.querySelector('input[name="shipping_phone"]');
-        var emailInput = document.querySelector('input[name="shipping_email"]');
-        var addrInput = document.querySelector('input[name="shipping_address"]');
-        var noteInput = document.querySelector('textarea[name="checkout_note"]');
-
-        if (nameInput) document.getElementById('v_shipping_name').value = nameInput.value;
-        if (phoneInput) document.getElementById('v_shipping_phone').value = phoneInput.value;
-        if (emailInput) document.getElementById('v_shipping_email').value = emailInput.value;
-        if (addrInput) document.getElementById('v_shipping_address').value = addrInput.value;
-        if (noteInput) document.getElementById('v_checkout_note').value = noteInput.value;
-    });
-</script>
-}

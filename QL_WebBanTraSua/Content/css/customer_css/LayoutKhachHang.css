@@ -1,0 +1,190 @@
+﻿body {
+    font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+}
+.cart-count-badge {
+    font-size: 0.65rem;
+}
+.navbar-brand {
+    letter-spacing: 2px;
+}
+.product-card {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.12) !important;
+}
+.option-pill {
+    cursor: pointer;
+    border-radius: 50rem;
+    padding: 0.45rem 1.1rem;
+    font-weight: 500;
+}
+.btn-check:checked + .option-pill {
+    background-color: #df6743 !important;
+    color: #ffffff !important;
+    border-color: #df6743 !important;
+}
+.topping-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 10px 14px;
+}
+
+/* Thay the Bootstrap Collapse navbar mobile bang checkbox CSS thuan */
+.tea-nav-toggle {
+    display: none;
+}
+.tea-nav-toggle-label {
+    cursor: pointer;
+}
+@media (max-width: 991.98px) {
+    .tea-nav-toggle-label {
+        order: 3;
+    }
+    .header-icons {
+        order: 2;
+    }
+    .tea-nav-toggle:checked ~ #teaNavbar {
+        display: block;
+        flex-basis: 100%;
+        order: 4;
+    }
+    #teaNavbar .nav-dropdown-details[open] > .dropdown-menu {
+        position: static;
+        float: none;
+    }
+}
+
+/* Thay the Bootstrap Dropdown bang HTML5 details/summary + CSS */
+.nav-dropdown-details {
+    position: relative;
+}
+.nav-dropdown-details > summary {
+    list-style: none;
+    cursor: pointer;
+}
+.nav-dropdown-details > summary::-webkit-details-marker {
+    display: none;
+}
+.nav-dropdown-details[open] > .dropdown-menu {
+    display: block;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 1050;
+}
+.nav-dropdown-details[open] > .dropdown-menu-end {
+    left: auto;
+    right: 0;
+}
+@media (min-width: 992px) {
+    .nav-dropdown-details:hover > .dropdown-menu {
+        display: block;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        z-index: 1050;
+    }
+    .nav-dropdown-details:hover > .dropdown-menu-end {
+        left: auto;
+        right: 0;
+    }
+}
+
+/* Thay the Bootstrap Modal tim kiem bang CSS :target */
+.css-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1055;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+.css-modal:target {
+    display: flex;
+    opacity: 1;
+}
+.css-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    z-index: 1;
+    cursor: default;
+}
+.css-modal-dialog {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 500px;
+    margin: auto;
+}
+
+/*SEARCH MODAL*/
+.search-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.7);
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+}
+
+/* Mở modal khi checkbox được chọn */
+#searchToggle:checked ~ .search-overlay {
+    display: flex;
+}
+
+.search-modal-content {
+    position: relative;
+    width: 100%;
+    max-width: 500px;
+    background: #fff;
+    color: #333;
+    padding: 30px;
+    border-radius: 15px;
+}
+
+.search-close {
+    position: absolute;
+    top: 10px;
+    right: 18px;
+    font-size: 30px;
+    cursor: pointer;
+    color: #333;
+}
+
+    .search-close:hover {
+        color: #dc3545;
+    }
+
+/* Giới hạn tên người dùng trên header */
+.header-icons {
+    flex-shrink: 0;
+    min-width: 0;
+}
+
+#userDropdown {
+    min-width: 0;
+    max-width: 180px;
+}
+
+.user-name-text {
+    display: inline-block;
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+/* Màn hình lớn hơn có thể hiển thị tên dài hơn */
+@media (min-width: 1400px) {
+    .user-name-text {
+        max-width: 150px;
+    }
+}

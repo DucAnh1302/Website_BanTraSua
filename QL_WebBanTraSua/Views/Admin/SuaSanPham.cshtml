@@ -53,14 +53,14 @@
                                     imgPath = Url.Content("~/Content/images/products/bac_xiu.jpg");
                                 }
                             }
-                            <img id="imgPreview" src="@imgPath" alt="@Model.name" style="width: 90px; height: 90px; object-fit: cover;" class="rounded border shadow-sm" onerror="this.onerror=null; this.src='@Url.Content("~/Content/images/products/bac_xiu.jpg")';" />
+                            <img id="imgPreview" src="@imgPath" alt="@Model.name" style="width: 90px; height: 90px; object-fit: cover;" class="rounded border shadow-sm" />
                             <div>
                                 <label class="form-label small fw-bold">Chọn ảnh mới để thay thế:</label>
-                                <input type="file" name="imageFile" id="imageFileInput" class="form-control form-control-sm" accept="image/*" onchange="if(this.files && this.files[0]){ document.getElementById('imgPreview').src = window.URL.createObjectURL(this.files[0]); }" />
-                                <div class="form-text small text-muted">Chọn tệp ảnh từ máy tính để xem trước ngay lập tức.</div>
+                                <input type="file" name="imageFile" id="imageFileInput" class="form-control form-control-sm" accept="image/*" />
+                                <div class="form-text small text-muted">Chọn tệp ảnh từ máy tính (ảnh mới sẽ cập nhật sau khi bấm Lưu).</div>
                             </div>
                         </div>
-                        <input type="text" name="image" id="imageUrlInput" class="form-control form-control-sm" value="@Model.image" placeholder="Hoặc nhập đường dẫn ảnh..." oninput="if(this.value){ document.getElementById('imgPreview').src = this.value; }" />
+                        <input type="text" name="image" id="imageUrlInput" class="form-control form-control-sm" value="@Model.image" placeholder="Hoặc nhập đường dẫn ảnh..." />
                     </div>
 
                     <div class="mb-4">

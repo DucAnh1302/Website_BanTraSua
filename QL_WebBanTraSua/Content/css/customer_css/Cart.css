@@ -1,0 +1,25 @@
+/* Hop thoai xac nhan xoa gio hang thuan CSS :target */
+.confirm-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1060;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+.confirm-modal:target {
+    display: flex;
+}
+.confirm-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 1;
+}
+.confirm-modal-box {
+    position: relative;
+    z-index: 2;
+    max-width: 420px;
+    width: 100%;
+}

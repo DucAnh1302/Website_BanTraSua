@@ -10,6 +10,10 @@
     decimal total = ViewBag.FinalTotal != null ? (decimal)ViewBag.FinalTotal : 0m;
 }
 
+@section styles {
+    <link rel="stylesheet" href="@Url.Content("~/Content/css/customer_css/Cart.css")" />
+}
+
 @helper GetProductImage(string image)
 {
     <text>@QL_WebBanTraSua.Helpers.ProductImageHelper.Resolve(Context, image)</text>
@@ -48,9 +52,8 @@
                 <div class="card border rounded-4 shadow-sm overflow-hidden bg-white mb-3">
                     <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
                         <span class="fw-bold fs-6">Có @Model.Sum(i => i.Quantity) món trong giỏ</span>
-                        <a href="@Url.Action("XoaTatCa", "Customer")"
-                           class="btn btn-sm btn-outline-danger border-0 fw-semibold"
-                           onclick="return confirm('Bạn có chắc muốn xóa tất cả món trong giỏ?');">
+                        <a href="#confirmClearCart"
+                           class="btn btn-sm btn-outline-danger border-0 fw-semibold">
                             <i class="bi bi-trash3 me-1"></i>Xóa tất cả
                         </a>
                     </div>
@@ -73,7 +76,6 @@
                                             <td class="p-3">
                                                 <div class="d-flex align-items-center gap-3">
                                                     <img src="@GetProductImage(item.Image)"
-                                                         onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1541658016709-82535e94bc69?q=80&w=200&auto=format&fit=crop';"
                                                          alt="@item.ProductName"
                                                          class="rounded-3 shadow-sm flex-shrink-0"
                                                          style="width: 70px; height: 70px; object-fit: cover;" />
@@ -189,6 +191,20 @@
                        class="btn btn-primary w-100 py-3 rounded-pill text-uppercase fw-bold fs-6 shadow">
                         <i class="bi bi-credit-card me-2"></i>Tiến Hành Đặt Hàng
                     </a>
+                </div>
+            </div>
+        </div>
+        <!-- Modal xác nhận xóa tất cả thuần CSS :target -->
+        <div id="confirmClearCart" class="confirm-modal">
+            <a href="#close-modal" class="confirm-modal-backdrop" aria-label="Đóng"></a>
+            <div class="confirm-modal-box bg-white rounded-4 shadow-lg p-4 border">
+                <h5 class="fw-bold text-dark mb-2">
+                    <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>Xác nhận xóa giỏ hàng
+                </h5>
+                <p class="text-muted small mb-4">Bạn có chắc muốn xóa tất cả món trong giỏ hàng không?</p>
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="#close-modal" class="btn btn-outline-secondary rounded-pill px-3 fw-semibold">Hủy</a>
+                    <a href="@Url.Action("XoaTatCa", "Customer")" class="btn btn-danger rounded-pill px-3 fw-semibold">Xác nhận xóa</a>
                 </div>
             </div>
         </div>

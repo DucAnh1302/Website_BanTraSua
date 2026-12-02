@@ -2,8 +2,10 @@
 @{
     ViewBag.Title = "Thanh toán POS thành công #" + Model.id;
     Layout = "~/Views/Shared/_LayoutPos.cshtml";
-    decimal? cashGiven = TempData["CashGiven"] as decimal?;
-    decimal? cashChange = TempData["CashChange"] as decimal?;
+    decimal? cashGiven = Session["CashGiven"] as decimal?;
+    decimal? cashChange = Session["CashChange"] as decimal?;
+    if (Session["CashGiven"] != null) { Session.Remove("CashGiven"); }
+    if (Session["CashChange"] != null) { Session.Remove("CashChange"); }
 }
 
 <div class="row justify-content-center">

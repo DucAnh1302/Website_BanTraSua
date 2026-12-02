@@ -216,7 +216,7 @@ namespace QL_WebBanTraSua.Controllers
                 }
 
                 db.SaveChanges();
-                TempData["Success"] = "Thêm mới món nước '" + sp.name + "' thành công!";
+                Session["Success"] = "Thêm mới món nước '" + sp.name + "' thành công!";
                 return RedirectToAction("QuanLySanPham");
             }
 
@@ -231,7 +231,7 @@ namespace QL_WebBanTraSua.Controllers
             var sp = db.products.Include(p => p.product_variants).FirstOrDefault(p => p.id == id);
             if (sp == null)
             {
-                TempData["Error"] = "Không tìm thấy sản phẩm yêu cầu!";
+                Session["Error"] = "Không tìm thấy sản phẩm yêu cầu!";
                 return RedirectToAction("QuanLySanPham");
             }
 
@@ -257,7 +257,7 @@ namespace QL_WebBanTraSua.Controllers
             var existing = db.products.Include(p => p.product_variants).FirstOrDefault(p => p.id == sp.id);
             if (existing == null)
             {
-                TempData["Error"] = "Không tìm thấy sản phẩm!";
+                Session["Error"] = "Không tìm thấy sản phẩm!";
                 return RedirectToAction("QuanLySanPham");
             }
 
@@ -354,7 +354,7 @@ namespace QL_WebBanTraSua.Controllers
                 }
 
                 db.SaveChanges();
-                TempData["Success"] = "Cập nhật sản phẩm '" + existing.name + "' thành công!";
+                Session["Success"] = "Cập nhật sản phẩm '" + existing.name + "' thành công!";
                 return RedirectToAction("QuanLySanPham");
             }
 
@@ -380,7 +380,7 @@ namespace QL_WebBanTraSua.Controllers
                     sp.is_active = false;
                     sp.updated_at = DateTime.Now;
                     db.SaveChanges();
-                    TempData["Error"] = "Sản phẩm '" + sp.name + "' đã phát sinh đơn hàng trong quá khứ! Hệ thống đã tự động chuyển sang trạng thái TẠM NGƯNG BÁN thay vì xóa vĩnh viễn.";
+                    Session["Error"] = "Sản phẩm '" + sp.name + "' đã phát sinh đơn hàng trong quá khứ! Hệ thống đã tự động chuyển sang trạng thái TẠM NGƯNG BÁN thay vì xóa vĩnh viễn.";
                 }
                 else
                 {
@@ -392,7 +392,7 @@ namespace QL_WebBanTraSua.Controllers
                     }
                     db.products.Remove(sp);
                     db.SaveChanges();
-                    TempData["Success"] = "Đã xóa vĩnh viễn món nước '" + sp.name + "' thành công!";
+                    Session["Success"] = "Đã xóa vĩnh viễn món nước '" + sp.name + "' thành công!";
                 }
             }
             return RedirectToAction("QuanLySanPham");
@@ -409,7 +409,7 @@ namespace QL_WebBanTraSua.Controllers
                 sp.is_active = !sp.is_active;
                 sp.updated_at = DateTime.Now;
                 db.SaveChanges();
-                TempData["Success"] = "Đã " + (sp.is_active ? "kích hoạt mở bán" : "tạm ngưng kinh doanh") + " món: " + sp.name;
+                Session["Success"] = "Đã " + (sp.is_active ? "kích hoạt mở bán" : "tạm ngưng kinh doanh") + " món: " + sp.name;
             }
             return RedirectToAction("QuanLySanPham");
         }
@@ -439,7 +439,7 @@ namespace QL_WebBanTraSua.Controllers
         {
             if (string.IsNullOrWhiteSpace(name))
             {
-                TempData["Error"] = "Tên danh mục không được để trống!";
+                Session["Error"] = "Tên danh mục không được để trống!";
                 return RedirectToAction("QuanLyDanhMuc");
             }
 
@@ -453,7 +453,7 @@ namespace QL_WebBanTraSua.Controllers
 
             db.categories.Add(dm);
             db.SaveChanges();
-            TempData["Success"] = "Thêm danh mục mới '" + dm.name + "' thành công!";
+            Session["Success"] = "Thêm danh mục mới '" + dm.name + "' thành công!";
             return RedirectToAction("QuanLyDanhMuc");
         }
 
@@ -463,7 +463,7 @@ namespace QL_WebBanTraSua.Controllers
             var dm = db.categories.Find(id);
             if (dm == null)
             {
-                TempData["Error"] = "Không tìm thấy danh mục!";
+                Session["Error"] = "Không tìm thấy danh mục!";
                 return RedirectToAction("QuanLyDanhMuc");
             }
             return View(dm);
@@ -477,7 +477,7 @@ namespace QL_WebBanTraSua.Controllers
             var existing = db.categories.Find(dm.id);
             if (existing == null)
             {
-                TempData["Error"] = "Không tìm thấy danh mục!";
+                Session["Error"] = "Không tìm thấy danh mục!";
                 return RedirectToAction("QuanLyDanhMuc");
             }
 
@@ -492,7 +492,7 @@ namespace QL_WebBanTraSua.Controllers
             existing.updated_at = DateTime.Now;
 
             db.SaveChanges();
-            TempData["Success"] = "Cập nhật danh mục thành công!";
+            Session["Success"] = "Cập nhật danh mục thành công!";
             return RedirectToAction("QuanLyDanhMuc");
         }
 
@@ -505,13 +505,13 @@ namespace QL_WebBanTraSua.Controllers
             {
                 if (dm.products.Count > 0)
                 {
-                    TempData["Error"] = "Không thể xóa danh mục '" + dm.name + "' vì đang chứa " + dm.products.Count + " món nước! Hãy chuyển sản phẩm sang danh mục khác trước.";
+                    Session["Error"] = "Không thể xóa danh mục '" + dm.name + "' vì đang chứa " + dm.products.Count + " món nước! Hãy chuyển sản phẩm sang danh mục khác trước.";
                 }
                 else
                 {
                     db.categories.Remove(dm);
                     db.SaveChanges();
-                    TempData["Success"] = "Xóa danh mục '" + dm.name + "' thành công!";
+                    Session["Success"] = "Xóa danh mục '" + dm.name + "' thành công!";
                 }
             }
             return RedirectToAction("QuanLyDanhMuc");
@@ -527,7 +527,7 @@ namespace QL_WebBanTraSua.Controllers
                 dm.is_active = !dm.is_active;
                 dm.updated_at = DateTime.Now;
                 db.SaveChanges();
-                TempData["Success"] = "Đã cập nhật trạng thái danh mục: " + dm.name;
+                Session["Success"] = "Đã cập nhật trạng thái danh mục: " + dm.name;
             }
             return RedirectToAction("QuanLyDanhMuc");
         }
@@ -582,7 +582,7 @@ namespace QL_WebBanTraSua.Controllers
 
             if (order == null)
             {
-                TempData["Error"] = "Không tìm thấy đơn hàng #" + id;
+                Session["Error"] = "Không tìm thấy đơn hàng #" + id;
                 return RedirectToAction("QuanLyDonHang");
             }
 
@@ -599,7 +599,7 @@ namespace QL_WebBanTraSua.Controllers
 
             if (order == null)
             {
-                TempData["Error"] = "Không tìm thấy đơn hàng!";
+                Session["Error"] = "Không tìm thấy đơn hàng!";
                 return RedirectToAction("QuanLyDonHang");
             }
 
@@ -633,7 +633,7 @@ namespace QL_WebBanTraSua.Controllers
             );
 
             db.SaveChanges();
-            TempData["Success"] = "Đã cập nhật trạng thái đơn hàng #" + id + " thành công!";
+            Session["Success"] = "Đã cập nhật trạng thái đơn hàng #" + id + " thành công!";
             return RedirectToAction("ChiTietDonHang", new { id = id });
         }
 
@@ -648,7 +648,7 @@ namespace QL_WebBanTraSua.Controllers
 
             if (order == null)
             {
-                TempData["Error"] = "Không tìm thấy hóa đơn!";
+                Session["Error"] = "Không tìm thấy hóa đơn!";
                 return RedirectToAction("QuanLyDonHang");
             }
 
@@ -688,7 +688,7 @@ namespace QL_WebBanTraSua.Controllers
                 tp.updated_at = DateTime.Now;
                 db.toppings.Add(tp);
                 db.SaveChanges();
-                TempData["Success"] = "Thêm mới Topping '" + tp.name + "' thành công!";
+                Session["Success"] = "Thêm mới Topping '" + tp.name + "' thành công!";
                 return RedirectToAction("QuanLyTopping");
             }
 
@@ -702,7 +702,7 @@ namespace QL_WebBanTraSua.Controllers
             var tp = db.toppings.Find(id);
             if (tp == null)
             {
-                TempData["Error"] = "Không tìm thấy Topping!";
+                Session["Error"] = "Không tìm thấy Topping!";
                 return RedirectToAction("QuanLyTopping");
             }
 
@@ -718,7 +718,7 @@ namespace QL_WebBanTraSua.Controllers
             var existing = db.toppings.Find(tp.id);
             if (existing == null)
             {
-                TempData["Error"] = "Không tìm thấy Topping!";
+                Session["Error"] = "Không tìm thấy Topping!";
                 return RedirectToAction("QuanLyTopping");
             }
 
@@ -737,7 +737,7 @@ namespace QL_WebBanTraSua.Controllers
             existing.updated_at = DateTime.Now;
 
             db.SaveChanges();
-            TempData["Success"] = "Cập nhật Topping thành công!";
+            Session["Success"] = "Cập nhật Topping thành công!";
             return RedirectToAction("QuanLyTopping");
         }
 
@@ -754,13 +754,13 @@ namespace QL_WebBanTraSua.Controllers
                     tp.is_active = false;
                     tp.updated_at = DateTime.Now;
                     db.SaveChanges();
-                    TempData["Error"] = "Topping đã được khách đặt trong các đơn hàng, đã chuyển sang trạng thái TẠM ẨN!";
+                    Session["Error"] = "Topping đã được khách đặt trong các đơn hàng, đã chuyển sang trạng thái TẠM ẨN!";
                 }
                 else
                 {
                     db.toppings.Remove(tp);
                     db.SaveChanges();
-                    TempData["Success"] = "Đã xóa Topping '" + tp.name + "' thành công!";
+                    Session["Success"] = "Đã xóa Topping '" + tp.name + "' thành công!";
                 }
             }
             return RedirectToAction("QuanLyTopping");
@@ -776,7 +776,7 @@ namespace QL_WebBanTraSua.Controllers
                 tp.is_active = !tp.is_active;
                 tp.updated_at = DateTime.Now;
                 db.SaveChanges();
-                TempData["Success"] = "Đã đổi trạng thái Topping: " + tp.name;
+                Session["Success"] = "Đã đổi trạng thái Topping: " + tp.name;
             }
             return RedirectToAction("QuanLyTopping");
         }
@@ -849,7 +849,7 @@ namespace QL_WebBanTraSua.Controllers
 
                 db.ingredients.Add(ng);
                 db.SaveChanges();
-                TempData["Success"] = "Thêm mới nguyên liệu '" + ng.name + "' thành công!";
+                Session["Success"] = "Thêm mới nguyên liệu '" + ng.name + "' thành công!";
                 return RedirectToAction("QuanLyKho");
             }
             return View(ng);
@@ -861,7 +861,7 @@ namespace QL_WebBanTraSua.Controllers
             var ng = db.ingredients.Find(id);
             if (ng == null)
             {
-                TempData["Error"] = "Không tìm thấy nguyên liệu!";
+                Session["Error"] = "Không tìm thấy nguyên liệu!";
                 return RedirectToAction("QuanLyKho");
             }
             return View(ng);
@@ -875,13 +875,13 @@ namespace QL_WebBanTraSua.Controllers
             var existing = db.ingredients.Find(ng.id);
             if (existing == null)
             {
-                TempData["Error"] = "Không tìm thấy nguyên liệu!";
+                Session["Error"] = "Không tìm thấy nguyên liệu!";
                 return RedirectToAction("QuanLyKho");
             }
 
             if (string.IsNullOrWhiteSpace(ng.name) || string.IsNullOrWhiteSpace(ng.unit))
             {
-                TempData["Error"] = "Vui lòng nhập đầy đủ tên và đơn vị tính!";
+                Session["Error"] = "Vui lòng nhập đầy đủ tên và đơn vị tính!";
                 return View(ng);
             }
 
@@ -892,7 +892,7 @@ namespace QL_WebBanTraSua.Controllers
             existing.updated_at = DateTime.Now;
 
             db.SaveChanges();
-            TempData["Success"] = "Cập nhật nguyên liệu thành công!";
+            Session["Success"] = "Cập nhật nguyên liệu thành công!";
             return RedirectToAction("QuanLyKho");
         }
 
@@ -921,11 +921,11 @@ namespace QL_WebBanTraSua.Controllers
                 });
 
                 db.SaveChanges();
-                TempData["Success"] = "Nhập thêm " + quantity + " " + ng.unit + " cho '" + ng.name + "' thành công!";
+                Session["Success"] = "Nhập thêm " + quantity + " " + ng.unit + " cho '" + ng.name + "' thành công!";
             }
             else
             {
-                TempData["Error"] = "Số lượng nhập kho phải lớn hơn 0!";
+                Session["Error"] = "Số lượng nhập kho phải lớn hơn 0!";
             }
             return RedirectToAction("QuanLyKho");
         }
@@ -978,7 +978,7 @@ namespace QL_WebBanTraSua.Controllers
 
                 db.vouchers.Add(vc);
                 db.SaveChanges();
-                TempData["Success"] = "Tạo mã voucher mới '" + vc.code + "' thành công!";
+                Session["Success"] = "Tạo mã voucher mới '" + vc.code + "' thành công!";
                 return RedirectToAction("QuanLyVoucher");
             }
 
@@ -991,7 +991,7 @@ namespace QL_WebBanTraSua.Controllers
             var vc = db.vouchers.Find(id);
             if (vc == null)
             {
-                TempData["Error"] = "Không tìm thấy voucher!";
+                Session["Error"] = "Không tìm thấy voucher!";
                 return RedirectToAction("QuanLyVoucher");
             }
             return View(vc);
@@ -1005,7 +1005,7 @@ namespace QL_WebBanTraSua.Controllers
             var existing = db.vouchers.Find(vc.id);
             if (existing == null)
             {
-                TempData["Error"] = "Không tìm thấy voucher!";
+                Session["Error"] = "Không tìm thấy voucher!";
                 return RedirectToAction("QuanLyVoucher");
             }
 
@@ -1027,7 +1027,7 @@ namespace QL_WebBanTraSua.Controllers
             existing.updated_at = DateTime.Now;
 
             db.SaveChanges();
-            TempData["Success"] = "Cập nhật mã voucher '" + existing.code + "' thành công!";
+            Session["Success"] = "Cập nhật mã voucher '" + existing.code + "' thành công!";
             return RedirectToAction("QuanLyVoucher");
         }
 
@@ -1040,7 +1040,7 @@ namespace QL_WebBanTraSua.Controllers
             {
                 db.vouchers.Remove(vc);
                 db.SaveChanges();
-                TempData["Success"] = "Xóa mã voucher thành công!";
+                Session["Success"] = "Xóa mã voucher thành công!";
             }
             return RedirectToAction("QuanLyVoucher");
         }
@@ -1055,7 +1055,7 @@ namespace QL_WebBanTraSua.Controllers
                 vc.is_active = !vc.is_active;
                 vc.updated_at = DateTime.Now;
                 db.SaveChanges();
-                TempData["Success"] = "Đã đổi trạng thái mã voucher: " + vc.code;
+                Session["Success"] = "Đã đổi trạng thái mã voucher: " + vc.code;
             }
             return RedirectToAction("QuanLyVoucher");
         }
@@ -1126,7 +1126,7 @@ namespace QL_WebBanTraSua.Controllers
 
                 db.users.Add(u);
                 db.SaveChanges();
-                TempData["Success"] = "Tạo tài khoản nhân sự '" + u.name + "' (" + u.role + ") thành công!";
+                Session["Success"] = "Tạo tài khoản nhân sự '" + u.name + "' (" + u.role + ") thành công!";
                 return RedirectToAction("QuanLyNguoiDung", new { role = u.role });
             }
 
@@ -1139,7 +1139,7 @@ namespace QL_WebBanTraSua.Controllers
             var u = db.users.Find(id);
             if (u == null)
             {
-                TempData["Error"] = "Không tìm thấy người dùng!";
+                Session["Error"] = "Không tìm thấy người dùng!";
                 return RedirectToAction("QuanLyNguoiDung");
             }
             return View(u);
@@ -1153,7 +1153,7 @@ namespace QL_WebBanTraSua.Controllers
             var existing = db.users.Find(u.id);
             if (existing == null)
             {
-                TempData["Error"] = "Không tìm thấy người dùng!";
+                Session["Error"] = "Không tìm thấy người dùng!";
                 return RedirectToAction("QuanLyNguoiDung");
             }
 
@@ -1177,7 +1177,7 @@ namespace QL_WebBanTraSua.Controllers
             }
 
             db.SaveChanges();
-            TempData["Success"] = "Cập nhật thông tin tài khoản '" + existing.name + "' thành công!";
+            Session["Success"] = "Cập nhật thông tin tài khoản '" + existing.name + "' thành công!";
             return RedirectToAction("QuanLyNguoiDung");
         }
 
@@ -1191,7 +1191,7 @@ namespace QL_WebBanTraSua.Controllers
                 u.status = !u.status;
                 u.updated_at = DateTime.Now;
                 db.SaveChanges();
-                TempData["Success"] = (u.status ? "Đã mở khóa tài khoản: " : "Đã khóa tài khoản: ") + u.name;
+                Session["Success"] = (u.status ? "Đã mở khóa tài khoản: " : "Đã khóa tài khoản: ") + u.name;
             }
             return RedirectToAction("QuanLyNguoiDung");
         }

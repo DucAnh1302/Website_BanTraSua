@@ -21,6 +21,12 @@
                     <p class="text-muted mb-3">
                         Tài khoản <strong>@userName</strong> (Vai trò: <span class="badge bg-dark">@userRole</span>) không được phép truy cập khu vực bạn vừa yêu cầu.
                     </p>
+                    @if (Session["Error"] != null)
+                    {
+                        var errMsg = Session["Error"];
+                        Session.Remove("Error");
+                        <div class="alert alert-danger small py-2 mb-3">@errMsg</div>
+                    }
                     <div class="d-flex justify-content-center gap-2 flex-wrap">
                         <a href="/Account/VaoKhuVucCuaToi" class="btn btn-primary fw-semibold">Về đúng khu vực của tôi</a>
                         <a href="/Account/DangNhap" class="btn btn-outline-secondary">Đổi tài khoản khác</a>

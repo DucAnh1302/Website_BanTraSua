@@ -40,7 +40,6 @@
         <div class="col-lg-5">
             <div class="position-relative shadow-sm rounded-4 overflow-hidden border bg-white">
                 <img src="@GetProductImage(Model.image, catName)"
-                     onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1541658016709-82535e94bc69?q=80&w=800&auto=format&fit=crop';"
                      class="img-fluid w-100"
                      alt="@Model.name"
                      style="object-fit: cover; aspect-ratio: 4/5; min-height: 420px;" />
@@ -57,11 +56,12 @@
                 @(string.IsNullOrEmpty(Model.description) ? "Thức uống tươi ngon được pha chế với nguyên liệu hảo hạng tại Tiệm Trà Sữa." : Model.description)
             </p>
 
-            <div class="d-flex align-items-baseline gap-2 mb-4">
-                <span class="text-muted small">Giá món:</span>
+            <div class="d-flex align-items-baseline gap-2 mb-4 flex-wrap">
+                <span class="text-muted small">Giá từ:</span>
                 <h3 class="text-primary fw-bolder display-6 mb-0" id="display-price">
                     @string.Format("{0:N0}₫", defaultPrice)
                 </h3>
+                <span class="text-muted small">(tổng theo Size &amp; Topping được tính trong giỏ hàng)</span>
             </div>
 
             <!-- Form tùy chỉnh & Thêm giỏ hàng -->
@@ -184,32 +184,23 @@
 
                 <!-- Nút Số Lượng & Nút Thêm vào giỏ -->
                 <div class="d-flex flex-column flex-sm-row gap-3 align-items-center pt-3 border-top">
-                    <!-- Bộ đếm số lượng -->
-                    <div class="input-group" style="width: 140px;">
-                        <button class="btn btn-outline-secondary px-3 fw-bold"
-                                type="button"
-                                onclick="updateQuantity(-1)">
-                            -
-                        </button>
+                    <div class="d-flex align-items-center gap-2">
+                        <label for="item-quantity" class="fw-bold text-dark text-nowrap mb-0">Số lượng:</label>
                         <input type="number"
                                name="quantity"
                                id="item-quantity"
                                class="form-control text-center fw-bold bg-white"
+                               style="width: 90px;"
                                value="1"
                                min="1"
                                max="99"
-                               readonly />
-                        <button class="btn btn-outline-secondary px-3 fw-bold"
-                                type="button"
-                                onclick="updateQuantity(1)">
-                            +
-                        </button>
+                               required />
                     </div>
 
                     <!-- Nút Thêm vào giỏ hàng -->
                     <button type="submit"
                             class="btn btn-primary btn-lg rounded-pill flex-grow-1 fw-bold text-uppercase w-100 shadow">
-                        <i class="bi bi-bag-plus-fill me-2"></i>Thêm vào giỏ - <span id="btn-total-price">@string.Format("{0:N0}₫", defaultPrice)</span>
+                        <i class="bi bi-bag-plus-fill me-2"></i>Thêm vào giỏ hàng
                     </button>
                 </div>
             </form>
@@ -256,55 +247,3 @@
         </div>
     }
 </main>
-
-<script>
-    function calculateTotal() {
-        var basePrice = 0;
-        var selectedSize = document.querySelector('input[name="variantId"]:checked');
-        if (selectedSize) {
-            basePrice = parseFloat(selectedSize.getAttribute('data-price')) || 0;
-        }
-
-        var toppingsPrice = 0;
-        var checkedToppings = document.querySelectorAll('.topping-checkbox:checked');
-        checkedToppings.forEach(function (top) {
-            toppingsPrice += parseFloat(top.getAttribute('data-price')) || 0;
-        });
-
-        var qtyInput = document.getElementById('item-quantity');
-        var qty = parseInt(qtyInput.value) || 1;
-
-        var unitPrice = basePrice + toppingsPrice;
-        var totalPrice = unitPrice * qty;
-
-        var formattedUnit = unitPrice.toLocaleString('vi-VN') + '₫';
-        var formattedTotal = totalPrice.toLocaleString('vi-VN') + '₫';
-
-        document.getElementById('display-price').textContent = formattedUnit;
-        document.getElementById('btn-total-price').textContent = formattedTotal;
-    }
-
-    function updateQuantity(delta) {
-        var qtyInput = document.getElementById('item-quantity');
-        var current = parseInt(qtyInput.value) || 1;
-        var next = current + delta;
-        if (next < 1) next = 1;
-        if (next > 99) next = 99;
-        qtyInput.value = next;
-        calculateTotal();
-    }
-
-    document.addEventListener('DOMContentLoaded', function () {
-        var sizeRadios = document.querySelectorAll('.size-radio');
-        sizeRadios.forEach(function (radio) {
-            radio.addEventListener('change', calculateTotal);
-        });
-
-        var toppingCheckboxes = document.querySelectorAll('.topping-checkbox');
-        toppingCheckboxes.forEach(function (box) {
-            box.addEventListener('change', calculateTotal);
-        });
-
-        calculateTotal();
-    });
-</script>

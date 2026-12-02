@@ -6,7 +6,8 @@
 }
 
 @section styles {
-    <link rel="stylesheet" href="@Url.Content("~/assets/css/index.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/css/index.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/css/customer_css/Index.css")" />
 }
 
 <main>
@@ -18,13 +19,12 @@
         <div
           id="heroCarousel"
           class="carousel slide h-100"
-          data-bs-ride="carousel"
         >
           <div class="carousel-inner h-100">
             <!-- Slide 1 -->
             <div class="carousel-item active h-100">
               <img
-                src="https://images.unsplash.com/photo-1541658016709-82535e94bc69?q=80&w=1920&auto=format&fit=crop"
+                src="@Url.Content("~/Content/images/web/photo-1541658016709-82535e94bc69.jpg")"
                 class="d-block w-100 h-100 object-fit-cover"
                 alt="Trà Sữa Trân Châu"
               />
@@ -93,7 +93,7 @@
             <div class="col-lg-6 order-1 order-lg-2">
               <div class="editorial-img-wrap">
                 <img
-                  src="https://images.unsplash.com/photo-1544787219-7f47ccb76574?q=80&w=900&auto=format&fit=crop"
+                  src="@Url.Content("~/Content/images/web/photo-1544787219-7f47ccb76574.jpg")"
                   alt="Nông trường trà Bảo Lộc"
                   class="editorial-img img-fluid"
                 />
@@ -107,7 +107,7 @@
             <div class="col-lg-6">
               <div class="editorial-img-wrap">
                 <img
-                  src="https://images.unsplash.com/photo-1556881286-fc6915169721?q=80&w=900&auto=format&fit=crop"
+                  src="@Url.Content("~/Content/images/web/photo-1556881286-fc6915169721.jpg")"
                   alt="Pha chế thủ công và đá riêng"
                   class="editorial-img img-fluid"
                 />
@@ -155,7 +155,7 @@
                 class="category-card d-block position-relative overflow-hidden text-decoration-none rounded-3"
               >
                 <img
-                  src="https://images.unsplash.com/photo-1541658016709-82535e94bc69?q=80&w=600&auto=format&fit=crop"
+                  src="@Url.Content("~/Content/images/web/photo-1541658016709-82535e94bc69.jpg")"
                   class="w-100 object-fit-cover category-img"
                   alt="Trà Sữa"
                   style="height: 350px"
@@ -178,7 +178,7 @@
                 class="category-card d-block position-relative overflow-hidden text-decoration-none rounded-3"
               >
                 <img
-                  src="https://images.unsplash.com/photo-1497534446932-c925b458314e?q=80&w=600&auto=format&fit=crop"
+                  src="@Url.Content("~/Content/images/web/photo-1497534446932-c925b458314e.jpg")"
                   class="w-100 object-fit-cover category-img"
                   alt="Trà Trái Cây"
                   style="height: 350px"
@@ -201,7 +201,7 @@
                 class="category-card d-block position-relative overflow-hidden text-decoration-none rounded-3"
               >
                 <img
-                  src="https://images.unsplash.com/photo-1534778101976-62847782c213?q=80&w=600&auto=format&fit=crop"
+                  src="@Url.Content("~/Content/images/web/photo-1534778101976-62847782c213.jpg")"
                   class="w-100 object-fit-cover category-img"
                   alt="Macchiato"
                   style="height: 350px"
@@ -248,7 +248,6 @@
                         <div class="card h-100 border-0 shadow-sm product-card rounded-4 overflow-hidden bg-white">
                             <a href="@Url.Action("Details", "Customer", new { id = p.id })">
                                 <img src="@imgUrl"
-                                     onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1541658016709-82535e94bc69?q=80&w=400&auto=format&fit=crop';"
                                      class="card-img-top w-100"
                                      alt="@p.name"
                                      style="height: 220px; object-fit: cover;" />
@@ -310,7 +309,7 @@
                 class="flavor-card"
               >
                 <img
-                  src="https://images.unsplash.com/photo-1572490122747-3968b75cc699?q=80&w=600&auto=format&fit=crop"
+                  src="@Url.Content("~/Content/images/web/photo-1572490122747-3968b75cc699.jpg")"
                   alt="Trà Sữa Đậm Vị"
                   class="flavor-card-img"
                 />
@@ -331,7 +330,7 @@
                 class="flavor-card"
               >
                 <img
-                  src="https://images.unsplash.com/photo-1541658016709-82535e94bc69?q=80&w=600&auto=format&fit=crop"
+                  src="@Url.Content("~/Content/images/web/photo-1541658016709-82535e94bc69.jpg")"
                   alt="Trà Sữa Thanh Vị"
                   class="flavor-card-img"
                 />
@@ -352,7 +351,7 @@
                 class="flavor-card"
               >
                 <img
-                  src="https://images.unsplash.com/photo-1497534446932-c925b458314e?q=80&w=600&auto=format&fit=crop"
+                  src="@Url.Content("~/Content/images/web/photo-1497534446932-c925b458314e.jpg")"
                   alt="Trà Trái Cây Tươi Mát"
                   class="flavor-card-img"
                 />
@@ -375,7 +374,7 @@
                 class="flavor-card"
               >
                 <img
-                  src="https://images.unsplash.com/photo-1534778101976-62847782c213?q=80&w=600&auto=format&fit=crop"
+                  src="@Url.Content("~/Content/images/web/photo-1534778101976-62847782c213.jpg")"
                   alt="Macchiato Kem Béo"
                   class="flavor-card-img"
                 />
@@ -396,10 +395,10 @@
            PHÂN ĐOẠN 2: CHUYỆN VỊ TRÀ - BACKGROUND VIDEO CINEMATIC
            ======================================================= -->
       <section class="tea-story-video-section" id="tea-story">
-        <!-- Background Video từ thư mục assets/video -->
+        <!-- Background Video từ thư mục Content/videos -->
         <video autoplay loop muted playsinline class="tea-bg-video">
           <source
-            src="@Url.Content("~/assets/video/14466015_1920_1080_30fps.mp4")"
+            src="@Url.Content("~/Content/videos/14466015_1920_1080_30fps.mp4")"
             type="video/mp4"
           />
         </video>
@@ -589,7 +588,7 @@
                 </p>
                 <div class="d-flex align-items-center gap-3 pt-3 border-top">
                   <img
-                    src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=120&auto=format&fit=crop"
+                    src="@Url.Content("~/Content/images/web/photo-1534528741775-53994a69daeb.jpg")"
                     alt="Khách hàng Thảo Vy"
                     class="testimonial-avatar"
                   />
@@ -619,7 +618,7 @@
                 </p>
                 <div class="d-flex align-items-center gap-3 pt-3 border-top">
                   <img
-                    src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=120&auto=format&fit=crop"
+                    src="@Url.Content("~/Content/images/web/photo-1507003211169-0a1dd7228f2d.jpg")"
                     alt="Khách hàng Minh Tuấn"
                     class="testimonial-avatar"
                   />
@@ -647,7 +646,7 @@
                 </p>
                 <div class="d-flex align-items-center gap-3 pt-3 border-top">
                   <img
-                    src="https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=120&auto=format&fit=crop"
+                    src="@Url.Content("~/Content/images/web/photo-1517841905240-472988babdf9.jpg")"
                     alt="Khách hàng Mai Phương"
                     class="testimonial-avatar"
                   />
@@ -690,128 +689,64 @@
             <div class="col-lg-8">
               <div class="accordion faq-accordion" id="teaFaqAccordion">
                 <!-- Câu 1 -->
-                <div class="accordion-item shadow-sm">
-                  <h3 class="accordion-header" id="faqHeading1">
-                    <button
-                      class="accordion-button collapsed"
-                      type="button"
-                      data-bs-toggle="collapse"
-                      data-bs-target="#faqCollapse1"
-                      aria-expanded="false"
-                      aria-controls="faqCollapse1"
-                    >
-                      <i class="bi bi-question-circle text-primary me-2"></i>
-                      Làm thế nào để điều chỉnh mức đường và lượng đá theo ý
-                      muốn?
-                    </button>
-                  </h3>
-                  <div
-                    id="faqCollapse1"
-                    class="accordion-collapse collapse"
-                    aria-labelledby="faqHeading1"
-                    data-bs-parent="#teaFaqAccordion"
-                  >
-                    <div class="accordion-body">
-                      Tại trang chi tiết từng món hoặc khi bấm nút "Chọn món"
-                      trên trang chủ, bạn có thể dễ dàng tùy biến các mức đường
-                      (0%, 50%, 100%) và lượng đá (Không đá, 50% đá, 100% đá)
-                      hoàn toàn miễn phí để vừa vặn nhất với khẩu vị của mình.
-                    </div>
+                <details class="accordion-item shadow-sm" name="teaFaq">
+                  <summary class="accordion-header accordion-button">
+                    <i class="bi bi-question-circle text-primary me-2"></i>
+                    Làm thế nào để điều chỉnh mức đường và lượng đá theo ý
+                    muốn?
+                  </summary>
+                  <div class="accordion-body">
+                    Tại trang chi tiết từng món hoặc khi bấm nút "Chọn món"
+                    trên trang chủ, bạn có thể dễ dàng tùy biến các mức đường
+                    (0%, 50%, 100%) và lượng đá (Không đá, 50% đá, 100% đá)
+                    hoàn toàn miễn phí để vừa vặn nhất với khẩu vị của mình.
                   </div>
-                </div>
+                </details>
 
                 <!-- Câu 2 -->
-                <div class="accordion-item shadow-sm">
-                  <h3 class="accordion-header" id="faqHeading2">
-                    <button
-                      class="accordion-button collapsed"
-                      type="button"
-                      data-bs-toggle="collapse"
-                      data-bs-target="#faqCollapse2"
-                      aria-expanded="false"
-                      aria-controls="faqCollapse2"
-                    >
-                      <i class="bi bi-question-circle text-primary me-2"></i>
-                      Tiệm có giao hàng tận nơi không và thời gian giao khoảng
-                      bao lâu?
-                    </button>
-                  </h3>
-                  <div
-                    id="faqCollapse2"
-                    class="accordion-collapse collapse"
-                    aria-labelledby="faqHeading2"
-                    data-bs-parent="#teaFaqAccordion"
-                  >
-                    <div class="accordion-body">
-                      Có! Quán hỗ trợ giao hàng tận nơi toàn khu vực nội thành
-                      TP.HCM trong vòng 30 - 45 phút. Đặc biệt, đá luôn được
-                      đóng gói trong túi zip riêng biệt kèm túi giữ nhiệt giúp
-                      đồ uống không bị tan nhạt trong quá trình vận chuyển.
-                    </div>
+                <details class="accordion-item shadow-sm" name="teaFaq">
+                  <summary class="accordion-header accordion-button">
+                    <i class="bi bi-question-circle text-primary me-2"></i>
+                    Tiệm có giao hàng tận nơi không và thời gian giao khoảng
+                    bao lâu?
+                  </summary>
+                  <div class="accordion-body">
+                    Có! Quán hỗ trợ giao hàng tận nơi toàn khu vực nội thành
+                    TP.HCM trong vòng 30 - 45 phút. Đặc biệt, đá luôn được
+                    đóng gói trong túi zip riêng biệt kèm túi giữ nhiệt giúp
+                    đồ uống không bị tan nhạt trong quá trình vận chuyển.
                   </div>
-                </div>
+                </details>
 
                 <!-- Câu 3 -->
-                <div class="accordion-item shadow-sm">
-                  <h3 class="accordion-header" id="faqHeading3">
-                    <button
-                      class="accordion-button collapsed"
-                      type="button"
-                      data-bs-toggle="collapse"
-                      data-bs-target="#faqCollapse3"
-                      aria-expanded="false"
-                      aria-controls="faqCollapse3"
-                    >
-                      <i class="bi bi-question-circle text-primary me-2"></i>
-                      Quán có những loại Topping nào đặc sắc nhất?
-                    </button>
-                  </h3>
-                  <div
-                    id="faqCollapse3"
-                    class="accordion-collapse collapse"
-                    aria-labelledby="faqHeading3"
-                    data-bs-parent="#teaFaqAccordion"
-                  >
-                    <div class="accordion-body">
-                      Chúng tôi có 5 loại topping nấu mới mỗi ngày: Trân Châu
-                      Đường Đen dẻo dai, Trân Châu Trắng giòn sần sật, Pudding
-                      Trứng béo ngậy mềm mịn, Kem Cheese Phô Mai mằn mặn độc
-                      quyền và Thạch Trái Cây thanh mát.
-                    </div>
+                <details class="accordion-item shadow-sm" name="teaFaq">
+                  <summary class="accordion-header accordion-button">
+                    <i class="bi bi-question-circle text-primary me-2"></i>
+                    Quán có những loại Topping nào đặc sắc nhất?
+                  </summary>
+                  <div class="accordion-body">
+                    Chúng tôi có 5 loại topping nấu mới mỗi ngày: Trân Châu
+                    Đường Đen dẻo dai, Trân Châu Trắng giòn sần sật, Pudding
+                    Trứng béo ngậy mềm mịn, Kem Cheese Phô Mai mằn mặn độc
+                    quyền và Thạch Trái Cây thanh mát.
                   </div>
-                </div>
+                </details>
 
                 <!-- Câu 4 -->
-                <div class="accordion-item shadow-sm">
-                  <h3 class="accordion-header" id="faqHeading4">
-                    <button
-                      class="accordion-button collapsed"
-                      type="button"
-                      data-bs-toggle="collapse"
-                      data-bs-target="#faqCollapse4"
-                      aria-expanded="false"
-                      aria-controls="faqCollapse4"
-                    >
-                      <i class="bi bi-question-circle text-primary me-2"></i>
-                      Chính sách đổi trả hoặc đền bù khi đơn hàng gặp sự cố?
-                    </button>
-                  </h3>
-                  <div
-                    id="faqCollapse4"
-                    class="accordion-collapse collapse"
-                    aria-labelledby="faqHeading4"
-                    data-bs-parent="#teaFaqAccordion"
-                  >
-                    <div class="accordion-body">
-                      Quán cam kết hài lòng 100%. Nếu đơn hàng bị giao sai món,
-                      quên topping hoặc thức uống bị đổ vỡ do vận chuyển, quý
-                      khách chỉ cần liên hệ hotline
-                      <strong>1900 1234</strong> trong vòng 1 giờ sau khi nhận
-                      nước, chúng tôi sẽ đổi ngay ly mới miễn phí hoặc hoàn tiền
-                      100%.
-                    </div>
+                <details class="accordion-item shadow-sm" name="teaFaq">
+                  <summary class="accordion-header accordion-button">
+                    <i class="bi bi-question-circle text-primary me-2"></i>
+                    Chính sách đổi trả hoặc đền bù khi đơn hàng gặp sự cố?
+                  </summary>
+                  <div class="accordion-body">
+                    Quán cam kết hài lòng 100%. Nếu đơn hàng bị giao sai món,
+                    quên topping hoặc thức uống bị đổ vỡ do vận chuyển, quý
+                    khách chỉ cần liên hệ hotline
+                    <strong>1900 1234</strong> trong vòng 1 giờ sau khi nhận
+                    nước, chúng tôi sẽ đổi ngay ly mới miễn phí hoặc hoàn tiền
+                    100%.
                   </div>
-                </div>
+                </details>
               </div>
             </div>
           </div>

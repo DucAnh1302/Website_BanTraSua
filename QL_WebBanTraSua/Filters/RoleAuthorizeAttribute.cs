@@ -25,7 +25,10 @@ namespace QL_WebBanTraSua.Filters
             if (session == null || session["UserId"] == null)
             {
                 string returnUrl = httpContext.Request != null ? httpContext.Request.RawUrl : "";
-                filterContext.Controller.TempData["Error"] = "Vui lòng đăng nhập để truy cập khu vực này.";
+                if (session != null)
+                {
+                    session["Error"] = "Vui lòng đăng nhập để truy cập khu vực này.";
+                }
                 filterContext.Result = new RedirectToRouteResult(
                     new RouteValueDictionary(new { controller = "Account", action = "DangNhap", returnUrl = returnUrl })
                 );
@@ -48,7 +51,7 @@ namespace QL_WebBanTraSua.Filters
                 if (currentUser == null || !currentUser.status)
                 {
                     session.Clear();
-                    filterContext.Controller.TempData["Error"] = "Tài khoản của bạn đã bị khóa hoặc không còn hiệu lực.";
+                    session["Error"] = "Tài khoản của bạn đã bị khóa hoặc không còn hiệu lực.";
                     filterContext.Result = new RedirectToRouteResult(
                         new RouteValueDictionary(new { controller = "Account", action = "DangNhap" })
                     );
@@ -66,7 +69,7 @@ namespace QL_WebBanTraSua.Filters
                     bool hasAccess = _allowedRoles.Any(r => string.Equals(r, userRole, StringComparison.OrdinalIgnoreCase));
                     if (!hasAccess)
                     {
-                        filterContext.Controller.TempData["Error"] = "Bạn không có quyền truy cập vào chức năng này.";
+                        session["Error"] = "Bạn không có quyền truy cập vào chức năng này.";
                         filterContext.Result = new RedirectToRouteResult(
                             new RouteValueDictionary(new { controller = "Account", action = "KhongCoQuyen" })
                         );
