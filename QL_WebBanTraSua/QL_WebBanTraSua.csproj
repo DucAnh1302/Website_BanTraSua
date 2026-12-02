@@ -139,63 +139,63 @@
     <Compile Include="Helpers\InvoicePdfHelper.cs" />
     <Compile Include="Helpers\ProductImageHelper.cs" />
     <Compile Include="Models\audit_logs.cs">
-      <DependentUpon>QuanLyHeThongBanTraSua.tt</DependentUpon>
+      <DependentUpon>QuanLyHeThongBanTraSuaModels.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\CartItem.cs" />
     <Compile Include="Models\category.cs">
-      <DependentUpon>QuanLyHeThongBanTraSua.tt</DependentUpon>
+      <DependentUpon>QuanLyHeThongBanTraSuaModels.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\ingredient.cs">
-      <DependentUpon>QuanLyHeThongBanTraSua.tt</DependentUpon>
+      <DependentUpon>QuanLyHeThongBanTraSuaModels.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\inventory_transactions.cs">
-      <DependentUpon>QuanLyHeThongBanTraSua.tt</DependentUpon>
+      <DependentUpon>QuanLyHeThongBanTraSuaModels.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\order.cs">
-      <DependentUpon>QuanLyHeThongBanTraSua.tt</DependentUpon>
+      <DependentUpon>QuanLyHeThongBanTraSuaModels.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\order_items.cs">
-      <DependentUpon>QuanLyHeThongBanTraSua.tt</DependentUpon>
+      <DependentUpon>QuanLyHeThongBanTraSuaModels.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\order_item_toppings.cs">
-      <DependentUpon>QuanLyHeThongBanTraSua.tt</DependentUpon>
+      <DependentUpon>QuanLyHeThongBanTraSuaModels.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\PosViewModel.cs" />
     <Compile Include="Models\pos_shifts.cs">
-      <DependentUpon>QuanLyHeThongBanTraSua.tt</DependentUpon>
+      <DependentUpon>QuanLyHeThongBanTraSuaModels.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\product.cs">
-      <DependentUpon>QuanLyHeThongBanTraSua.tt</DependentUpon>
+      <DependentUpon>QuanLyHeThongBanTraSuaModels.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\product_variants.cs">
-      <DependentUpon>QuanLyHeThongBanTraSua.tt</DependentUpon>
+      <DependentUpon>QuanLyHeThongBanTraSuaModels.tt</DependentUpon>
     </Compile>
-    <Compile Include="Models\QuanLyHeThongBanTraSua.Context.cs">
+    <Compile Include="Models\QuanLyHeThongBanTraSuaModels.Context.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
-      <DependentUpon>QuanLyHeThongBanTraSua.Context.tt</DependentUpon>
+      <DependentUpon>QuanLyHeThongBanTraSuaModels.Context.tt</DependentUpon>
     </Compile>
-    <Compile Include="Models\QuanLyHeThongBanTraSua.cs">
+    <Compile Include="Models\QuanLyHeThongBanTraSuaModels.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
-      <DependentUpon>QuanLyHeThongBanTraSua.tt</DependentUpon>
+      <DependentUpon>QuanLyHeThongBanTraSuaModels.tt</DependentUpon>
     </Compile>
-    <Compile Include="Models\QuanLyHeThongBanTraSua.Designer.cs">
+    <Compile Include="Models\QuanLyHeThongBanTraSuaModels.Designer.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
-      <DependentUpon>QuanLyHeThongBanTraSua.edmx</DependentUpon>
+      <DependentUpon>QuanLyHeThongBanTraSuaModels.edmx</DependentUpon>
     </Compile>
     <Compile Include="Models\recipe_details.cs">
-      <DependentUpon>QuanLyHeThongBanTraSua.tt</DependentUpon>
+      <DependentUpon>QuanLyHeThongBanTraSuaModels.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\topping.cs">
-      <DependentUpon>QuanLyHeThongBanTraSua.tt</DependentUpon>
+      <DependentUpon>QuanLyHeThongBanTraSuaModels.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\user.cs">
-      <DependentUpon>QuanLyHeThongBanTraSua.tt</DependentUpon>
+      <DependentUpon>QuanLyHeThongBanTraSuaModels.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\voucher.cs">
-      <DependentUpon>QuanLyHeThongBanTraSua.tt</DependentUpon>
+      <DependentUpon>QuanLyHeThongBanTraSuaModels.tt</DependentUpon>
     </Compile>
     <Compile Include="Services\InventoryService.cs" />
     <Compile Include="Controllers\HomeController.cs" />
@@ -330,22 +330,22 @@
     <Content Include="Content\images\web\photo-1571934811356-5cc061b6821f.jpg" />
     <Content Include="Content\images\web\photo-1572490122747-3968b75cc699.jpg" />
     <Content Include="Content\videos\14466015_1920_1080_30fps.mp4" />
-    <Content Include="Models\QuanLyHeThongBanTraSua.Context.tt">
+    <Content Include="Models\QuanLyHeThongBanTraSuaModels.Context.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
-      <DependentUpon>QuanLyHeThongBanTraSua.edmx</DependentUpon>
-      <LastGenOutput>QuanLyHeThongBanTraSua.Context.cs</LastGenOutput>
+      <DependentUpon>QuanLyHeThongBanTraSuaModels.edmx</DependentUpon>
+      <LastGenOutput>QuanLyHeThongBanTraSuaModels.Context.cs</LastGenOutput>
     </Content>
-    <Content Include="Models\QuanLyHeThongBanTraSua.tt">
+    <Content Include="Models\QuanLyHeThongBanTraSuaModels.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
-      <DependentUpon>QuanLyHeThongBanTraSua.edmx</DependentUpon>
-      <LastGenOutput>QuanLyHeThongBanTraSua.cs</LastGenOutput>
+      <DependentUpon>QuanLyHeThongBanTraSuaModels.edmx</DependentUpon>
+      <LastGenOutput>QuanLyHeThongBanTraSuaModels.cs</LastGenOutput>
     </Content>
-    <EntityDeploy Include="Models\QuanLyHeThongBanTraSua.edmx">
+    <EntityDeploy Include="Models\QuanLyHeThongBanTraSuaModels.edmx">
       <Generator>EntityModelCodeGenerator</Generator>
-      <LastGenOutput>QuanLyHeThongBanTraSua.Designer.cs</LastGenOutput>
+      <LastGenOutput>QuanLyHeThongBanTraSuaModels.Designer.cs</LastGenOutput>
     </EntityDeploy>
-    <Content Include="Models\QuanLyHeThongBanTraSua.edmx.diagram">
-      <DependentUpon>QuanLyHeThongBanTraSua.edmx</DependentUpon>
+    <Content Include="Models\QuanLyHeThongBanTraSuaModels.edmx.diagram">
+      <DependentUpon>QuanLyHeThongBanTraSuaModels.edmx</DependentUpon>
     </Content>
     <Content Include="Web.config" />
     <Content Include="Web.Debug.config">
