@@ -1,0 +1,9 @@
+.alert-dismiss-checkbox {
+    display: none;
+}
+.alert-dismiss-checkbox:checked + .alert {
+    display: none;
+}
+.cursor-pointer {
+    cursor: pointer;
+}

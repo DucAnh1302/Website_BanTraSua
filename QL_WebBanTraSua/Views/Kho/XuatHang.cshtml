@@ -24,14 +24,14 @@
                     @Html.AntiForgeryToken()
                     <div class="mb-3">
                         <label class="form-label fw-bold">Nguyên liệu <span class="text-danger">*</span></label>
-                        <select name="ingredient_id" id="selNguyenLieu" class="form-select" required onchange="capNhatTon()">
+                        <select name="ingredient_id" id="selNguyenLieu" class="form-select" required>
                             <option value="">-- Chọn nguyên liệu --</option>
                             @foreach (var i in ds)
                             {
-                                <option value="@i.id" data-ton="@i.stock_quantity.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-dv="@i.unit">@i.name</option>
+                                <option value="@i.id">@i.name (Tồn: @string.Format("{0:N1}", i.stock_quantity) @i.unit)</option>
                             }
                         </select>
-                        <div class="form-text" id="tonHienTai">Chọn nguyên liệu để xem số lượng tồn hiện tại.</div>
+                        <div class="form-text" id="tonHienTai">Số lượng tồn hiện tại hiển thị cạnh tên nguyên liệu.</div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-bold">Số lượng xuất <span class="text-danger">*</span></label>
@@ -70,21 +70,3 @@
         </div>
     </div>
 </div>
-
-<script>
-    function capNhatTon() {
-        var sel = document.getElementById('selNguyenLieu');
-        var opt = sel.options[sel.selectedIndex];
-        var box = document.getElementById('tonHienTai');
-        var inp = document.getElementById('inpSoLuong');
-        if (!opt || !opt.value) {
-            box.textContent = 'Chọn nguyên liệu để xem số lượng tồn hiện tại.';
-            inp.removeAttribute('max');
-            return;
-        }
-        var ton = parseFloat(opt.getAttribute('data-ton')) || 0;
-        var dv = opt.getAttribute('data-dv');
-        box.textContent = 'Tồn hiện tại: ' + ton.toLocaleString('vi-VN') + ' ' + dv;
-        inp.setAttribute('max', ton);
-    }
-</script>

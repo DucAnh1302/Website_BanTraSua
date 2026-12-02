@@ -1,0 +1,48 @@
+.nhap-row-toggle {
+    display: none;
+}
+
+.nhap-row-extra {
+    display: none;
+}
+
+.nhap-add-btn {
+    display: none;
+    cursor: pointer;
+}
+
+.nhap-add-max {
+    display: none;
+}
+
+.nhap-add-4 {
+    display: inline-block;
+}
+
+#showRow4:checked ~ .card-custom .nhap-row-4 { display: table-row; }
+#showRow4:checked ~ .card-custom .nhap-add-4 { display: none; }
+#showRow4:checked ~ .card-custom .nhap-add-5 { display: inline-block; }
+
+#showRow5:checked ~ .card-custom .nhap-row-5 { display: table-row; }
+#showRow5:checked ~ .card-custom .nhap-add-5 { display: none; }
+#showRow5:checked ~ .card-custom .nhap-add-6 { display: inline-block; }
+
+#showRow6:checked ~ .card-custom .nhap-row-6 { display: table-row; }
+#showRow6:checked ~ .card-custom .nhap-add-6 { display: none; }
+#showRow6:checked ~ .card-custom .nhap-add-7 { display: inline-block; }
+
+#showRow7:checked ~ .card-custom .nhap-row-7 { display: table-row; }
+#showRow7:checked ~ .card-custom .nhap-add-7 { display: none; }
+#showRow7:checked ~ .card-custom .nhap-add-8 { display: inline-block; }
+
+#showRow8:checked ~ .card-custom .nhap-row-8 { display: table-row; }
+#showRow8:checked ~ .card-custom .nhap-add-8 { display: none; }
+#showRow8:checked ~ .card-custom .nhap-add-9 { display: inline-block; }
+
+#showRow9:checked ~ .card-custom .nhap-row-9 { display: table-row; }
+#showRow9:checked ~ .card-custom .nhap-add-9 { display: none; }
+#showRow9:checked ~ .card-custom .nhap-add-10 { display: inline-block; }
+
+#showRow10:checked ~ .card-custom .nhap-row-10 { display: table-row; }
+#showRow10:checked ~ .card-custom .nhap-add-10 { display: none; }
+#showRow10:checked ~ .card-custom .nhap-add-max { display: inline-block; }

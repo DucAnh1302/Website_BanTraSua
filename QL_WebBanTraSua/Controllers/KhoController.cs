@@ -95,7 +95,7 @@ namespace QL_WebBanTraSua.Controllers
             db.ingredients.Add(ng);
             db.SaveChanges();
 
-            TempData["Success"] = "Đã thêm nguyên liệu '" + ng.name + "'. Hãy lập phiếu nhập để thêm số lượng.";
+            Session["Success"] = "Đã thêm nguyên liệu '" + ng.name + "'. Hãy lập phiếu nhập để thêm số lượng.";
             return RedirectToAction("Index");
         }
 
@@ -106,7 +106,7 @@ namespace QL_WebBanTraSua.Controllers
             var ng = db.ingredients.Find(id);
             if (ng == null)
             {
-                TempData["Error"] = "Không tìm thấy nguyên liệu.";
+                Session["Error"] = "Không tìm thấy nguyên liệu.";
                 return RedirectToAction("Index");
             }
             return View(ng);
@@ -122,7 +122,7 @@ namespace QL_WebBanTraSua.Controllers
             var existing = db.ingredients.Find(ng.id);
             if (existing == null)
             {
-                TempData["Error"] = "Không tìm thấy nguyên liệu.";
+                Session["Error"] = "Không tìm thấy nguyên liệu.";
                 return RedirectToAction("Index");
             }
 
@@ -149,7 +149,7 @@ namespace QL_WebBanTraSua.Controllers
             existing.updated_at = DateTime.Now;
             db.SaveChanges();
 
-            TempData["Success"] = "Đã cập nhật nguyên liệu '" + existing.name + "'.";
+            Session["Success"] = "Đã cập nhật nguyên liệu '" + existing.name + "'.";
             return RedirectToAction("Index");
         }
 
@@ -172,7 +172,7 @@ namespace QL_WebBanTraSua.Controllers
             if (ingredient_id == null || quantity == null || unit_cost == null ||
                 ingredient_id.Length != quantity.Length || quantity.Length != unit_cost.Length)
             {
-                TempData["Error"] = "Dữ liệu phiếu nhập không hợp lệ.";
+                Session["Error"] = "Dữ liệu phiếu nhập không hợp lệ.";
                 return RedirectToAction("NhapHang");
             }
 
@@ -183,12 +183,12 @@ namespace QL_WebBanTraSua.Controllers
                 if (ingredient_id[i] <= 0) continue;
                 if (quantity[i] <= 0)
                 {
-                    TempData["Error"] = "Dòng " + (i + 1) + ": số lượng phải lớn hơn 0.";
+                    Session["Error"] = "Dòng " + (i + 1) + ": số lượng phải lớn hơn 0.";
                     return RedirectToAction("NhapHang");
                 }
                 if (unit_cost[i] < 0)
                 {
-                    TempData["Error"] = "Dòng " + (i + 1) + ": đơn giá không được âm.";
+                    Session["Error"] = "Dòng " + (i + 1) + ": đơn giá không được âm.";
                     return RedirectToAction("NhapHang");
                 }
                 dong.Add(Tuple.Create(ingredient_id[i], quantity[i], unit_cost[i]));
@@ -196,7 +196,7 @@ namespace QL_WebBanTraSua.Controllers
 
             if (dong.Count == 0)
             {
-                TempData["Error"] = "Phiếu nhập chưa có dòng nguyên liệu nào.";
+                Session["Error"] = "Phiếu nhập chưa có dòng nguyên liệu nào.";
                 return RedirectToAction("NhapHang");
             }
 
@@ -210,7 +210,7 @@ namespace QL_WebBanTraSua.Controllers
                 var ng = db.ingredients.Find(d.Item1);
                 if (ng == null)
                 {
-                    TempData["Error"] = "Có nguyên liệu không tồn tại trong kho.";
+                    Session["Error"] = "Có nguyên liệu không tồn tại trong kho.";
                     return RedirectToAction("NhapHang");
                 }
                 decimal thanhTien = (decimal)d.Item2 * d.Item3;
@@ -231,7 +231,7 @@ namespace QL_WebBanTraSua.Controllers
             }
             db.SaveChanges();
 
-            TempData["Success"] = "Đã nhập " + dong.Count + " mặt hàng, tổng giá trị " + tongTien.ToString("N0", new CultureInfo("vi-VN")) + " đ.";
+            Session["Success"] = "Đã nhập " + dong.Count + " mặt hàng, tổng giá trị " + tongTien.ToString("N0", new CultureInfo("vi-VN")) + " đ.";
             return RedirectToAction("LichSu");
         }
 
@@ -253,17 +253,17 @@ namespace QL_WebBanTraSua.Controllers
             var ng = db.ingredients.Find(ingredient_id);
             if (ng == null)
             {
-                TempData["Error"] = "Vui lòng chọn nguyên liệu cần xuất.";
+                Session["Error"] = "Vui lòng chọn nguyên liệu cần xuất.";
                 return RedirectToAction("XuatHang");
             }
             if (quantity <= 0)
             {
-                TempData["Error"] = "Số lượng xuất phải lớn hơn 0.";
+                Session["Error"] = "Số lượng xuất phải lớn hơn 0.";
                 return RedirectToAction("XuatHang");
             }
             if (quantity > ng.stock_quantity)
             {
-                TempData["Error"] = "Không đủ tồn kho: '" + ng.name + "' chỉ còn " + ng.stock_quantity + " " + ng.unit + ".";
+                Session["Error"] = "Không đủ tồn kho: '" + ng.name + "' chỉ còn " + ng.stock_quantity + " " + ng.unit + ".";
                 return RedirectToAction("XuatHang");
             }
 
@@ -282,7 +282,7 @@ namespace QL_WebBanTraSua.Controllers
             });
             db.SaveChanges();
 
-            TempData["Success"] = "Đã xuất " + quantity + " " + ng.unit + " '" + ng.name + "'. Tồn còn lại: " + ng.stock_quantity + " " + ng.unit + ".";
+            Session["Success"] = "Đã xuất " + quantity + " " + ng.unit + " '" + ng.name + "'. Tồn còn lại: " + ng.stock_quantity + " " + ng.unit + ".";
             return RedirectToAction("LichSu");
         }
 
@@ -357,17 +357,17 @@ namespace QL_WebBanTraSua.Controllers
 
             if (file == null || file.ContentLength == 0)
             {
-                TempData["Error"] = "Vui lòng chọn file CSV.";
+                Session["Error"] = "Vui lòng chọn file CSV.";
                 return View();
             }
             if (!string.Equals(Path.GetExtension(file.FileName), ".csv", StringComparison.OrdinalIgnoreCase))
             {
-                TempData["Error"] = "Chỉ nhận file có đuôi .csv.";
+                Session["Error"] = "Chỉ nhận file có đuôi .csv.";
                 return View();
             }
             if (file.ContentLength > 1024 * 1024)
             {
-                TempData["Error"] = "File quá lớn (tối đa 1 MB).";
+                Session["Error"] = "File quá lớn (tối đa 1 MB).";
                 return View();
             }
 
@@ -378,7 +378,7 @@ namespace QL_WebBanTraSua.Controllers
             var rows = ParseCsv(text);
             if (rows.Count < 2)
             {
-                TempData["Error"] = "File không có dòng dữ liệu nào.";
+                Session["Error"] = "File không có dòng dữ liệu nào.";
                 return View();
             }
 
@@ -391,7 +391,7 @@ namespace QL_WebBanTraSua.Controllers
             int cGhiChu = header.IndexOf("ghi_chu");
             if (cTen < 0 || cSl < 0 || cGia < 0)
             {
-                TempData["Error"] = "Dòng tiêu đề phải có các cột: ten_nguyen_lieu, so_luong, don_gia. Hãy tải file mẫu để làm theo.";
+                Session["Error"] = "Dòng tiêu đề phải có các cột: ten_nguyen_lieu, so_luong, don_gia. Hãy tải file mẫu để làm theo.";
                 return View();
             }
 
@@ -438,12 +438,12 @@ namespace QL_WebBanTraSua.Controllers
             if (loi.Count > 0)
             {
                 ViewBag.DanhSachLoi = loi;
-                TempData["Error"] = "File có " + loi.Count + " dòng lỗi, chưa nhập gì vào kho. Sửa file rồi tải lại.";
+                Session["Error"] = "File có " + loi.Count + " dòng lỗi, chưa nhập gì vào kho. Sửa file rồi tải lại.";
                 return View();
             }
             if (hopLe.Count == 0)
             {
-                TempData["Error"] = "File không có dòng dữ liệu hợp lệ.";
+                Session["Error"] = "File không có dòng dữ liệu hợp lệ.";
                 return View();
             }
 
@@ -495,7 +495,7 @@ namespace QL_WebBanTraSua.Controllers
 
             string kq = "Nhập thành công " + hopLe.Count + " dòng, tổng giá trị " + tongTien.ToString("N0", new CultureInfo("vi-VN")) + " đ.";
             if (taoMoi > 0) kq += " Đã tạo mới " + taoMoi + " nguyên liệu.";
-            TempData["Success"] = kq;
+            Session["Success"] = kq;
             return RedirectToAction("LichSu");
         }
 

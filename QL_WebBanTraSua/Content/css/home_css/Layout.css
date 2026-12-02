@@ -1,0 +1,14 @@
+.home-nav-toggle {
+    display: none;
+}
+
+.home-nav-toggle-label {
+    cursor: pointer;
+}
+
+@media (max-width: 575.98px) {
+    .home-nav-toggle:checked ~ .navbar-collapse {
+        display: block;
+        flex-basis: 100%;
+    }
+}

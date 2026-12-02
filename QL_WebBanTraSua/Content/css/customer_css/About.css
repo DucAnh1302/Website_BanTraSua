@@ -1,0 +1,28 @@
+.hover-lift {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.hover-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.08) !important;
+}
+.step-number {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #d4a373;
+    letter-spacing: -1px;
+}
+.stat-card {
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid rgba(0,0,0,0.06);
+}
+.gallery-img {
+    height: 250px;
+    object-fit: cover;
+    width: 100%;
+    border-radius: 12px;
+    transition: opacity 0.3s ease;
+}
+.gallery-img:hover {
+    opacity: 0.92;
+}

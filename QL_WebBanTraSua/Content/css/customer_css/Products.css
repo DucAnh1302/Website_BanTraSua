@@ -1,0 +1,49 @@
+.product-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.product-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.12) !important;
+}
+.price-filter-active {
+    background-color: #d4a373 !important;
+    border-color: #d4a373 !important;
+    color: #fff !important;
+    font-weight: 700;
+}
+
+/* Dropdown sap xep thuan HTML + CSS */
+.sort-dropdown {
+    position: relative;
+}
+.sort-dropdown > summary {
+    list-style: none;
+    cursor: pointer;
+}
+.sort-dropdown > summary::-webkit-details-marker {
+    display: none;
+}
+.sort-dropdown-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 4px);
+    min-width: 190px;
+    z-index: 1030;
+    padding: 4px 0;
+}
+.sort-dropdown-item {
+    display: block;
+    padding: 7px 14px;
+    font-size: 0.875rem;
+    color: #212529;
+    text-decoration: none;
+}
+.sort-dropdown-item:hover {
+    background-color: #f8f9fa;
+    color: #df6743;
+}
+.sort-dropdown-item.active {
+    background-color: #df6743;
+    color: #ffffff;
+    font-weight: 600;
+}

@@ -12,45 +12,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
 
     <!-- CSS Frameworks & Theme (Dùng milktea.css chuẩn, không dùng styles.css để tránh xung đột) -->
-    <link rel="stylesheet" href="@Url.Content("~/assets/css/bootstrap.min.css")" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-    <link rel="stylesheet" href="@Url.Content("~/assets/css/milktea.css")" />
-
-    <style>
-        body {
-            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
-        }
-        .cart-count-badge {
-            font-size: 0.65rem;
-        }
-        .navbar-brand {
-            letter-spacing: 2px;
-        }
-        .product-card {
-            transition: transform 0.25s ease, box-shadow 0.25s ease;
-        }
-        .product-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(0,0,0,0.12) !important;
-        }
-        .option-pill {
-            cursor: pointer;
-            border-radius: 50rem;
-            padding: 0.45rem 1.1rem;
-            font-weight: 500;
-        }
-        .btn-check:checked + .option-pill {
-            background-color: #df6743 !important;
-            color: #ffffff !important;
-            border-color: #df6743 !important;
-        }
-        .topping-card {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            padding: 10px 14px;
-        }
-    </style>
+    <link rel="stylesheet" href="@Url.Content("~/Content/css/bootstrap.min.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/css/bootstrap-icons.min.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/css/milktea.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/css/customer_css/LayoutKhachHang.css")" />
     @RenderSection("styles", required: false)
 </head>
 <body>
@@ -65,13 +30,13 @@
                     TIỆM TRÀ SỮA
                 </a>
 
-                <!-- Hamburger Button -->
-                <button class="navbar-toggler border-0 shadow-none text-white px-0"
-                        type="button"
-                        data-bs-toggle="collapse"
-                        data-bs-target="#teaNavbar">
+                <!-- Hamburger Button (Pure CSS Checkbox Toggle) -->
+                <input type="checkbox" id="teaNavToggle" class="tea-nav-toggle" />
+                <label for="teaNavToggle"
+                       class="navbar-toggler border-0 shadow-none text-white px-0 tea-nav-toggle-label"
+                       aria-label="Mở menu điều hướng">
                     <i class="bi bi-list fs-1"></i>
-                </button>
+                </label>
 
                 <!-- Cụm Giữa: Navigation -->
                 <div class="collapse navbar-collapse navbar-center-absolute mobile-nav-bg" id="teaNavbar">
@@ -84,20 +49,18 @@
                             <a class="nav-link text-white" href="@Url.Action("Products", "Customer")">THỰC ĐƠN</a>
                         </li>
 
-                        <!-- Dropdown Menu Khám Phá -->
+                        <!-- Dropdown Menu Khám Phá (Pure HTML details + CSS) -->
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle text-white"
-                               href="#"
-                               id="menuDropdown"
-                               role="button"
-                               data-bs-toggle="dropdown">KHÁM PHÁ</a>
-                            <ul class="dropdown-menu dropdown-menu-dark border-secondary rounded-0 shadow-sm text-center text-lg-start">
-                                <li><a class="dropdown-item py-2" href="@Url.Action("Products", "Customer", new { categoryId = 1 })">Trà Sữa</a></li>
-                                <li><a class="dropdown-item py-2" href="@Url.Action("Products", "Customer", new { categoryId = 2 })">Trà Trái Cây</a></li>
-                                <li><a class="dropdown-item py-2" href="@Url.Action("Products", "Customer", new { categoryId = 3 })">Cà Phê</a></li>
-                                <li><a class="dropdown-item py-2" href="@Url.Action("Products", "Customer", new { categoryId = 4 })">Đá Xay</a></li>
-                                <li><a class="dropdown-item py-2" href="@Url.Action("Products", "Customer", new { categoryId = 5 })">Matcha</a></li>
-                            </ul>
+                            <details class="nav-dropdown-details">
+                                <summary class="nav-link dropdown-toggle text-white">KHÁM PHÁ</summary>
+                                <ul class="dropdown-menu dropdown-menu-dark border-secondary rounded-0 shadow-sm text-center text-lg-start">
+                                    <li><a class="dropdown-item py-2" href="@Url.Action("Products", "Customer", new { categoryId = 1 })">Trà Sữa</a></li>
+                                    <li><a class="dropdown-item py-2" href="@Url.Action("Products", "Customer", new { categoryId = 2 })">Trà Trái Cây</a></li>
+                                    <li><a class="dropdown-item py-2" href="@Url.Action("Products", "Customer", new { categoryId = 3 })">Cà Phê</a></li>
+                                    <li><a class="dropdown-item py-2" href="@Url.Action("Products", "Customer", new { categoryId = 4 })">Đá Xay</a></li>
+                                    <li><a class="dropdown-item py-2" href="@Url.Action("Products", "Customer", new { categoryId = 5 })">Matcha</a></li>
+                                </ul>
+                            </details>
                         </li>
 
                         <li class="nav-item">
@@ -109,45 +72,17 @@
                         <li class="nav-item">
                             <a class="nav-link text-white" href="@Url.Action("Contact", "Customer")">LIÊN HỆ</a>
                         </li>
-                        @{
-                            string currentRoleNav = (Session["UserRole"] as string ?? "").Trim().ToLower();
-                        }
-                        @if (currentRoleNav == "admin")
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-warning fw-bold" href="@Url.Action("Index", "Admin")">⚙️ QUẢN TRỊ</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-info fw-bold" href="@Url.Action("Index", "Pos")">💼 POS</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-success fw-bold" href="@Url.Action("Index", "Kho")">📦 KHO</a>
-                            </li>
-                        }
-                        else if (currentRoleNav == "pos" || currentRoleNav == "staff")
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-warning fw-bold" href="@Url.Action("Index", "Pos")">💼 QUẦY POS</a>
-                            </li>
-                        }
-                        else if (currentRoleNav == "kho")
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-success fw-bold" href="@Url.Action("Index", "Kho")">📦 QUẢN LÝ KHO</a>
-                            </li>
-                        }
                     </ul>
                 </div>
 
                 <!-- Cụm Phải: Icons -->
                 <div class="header-icons d-flex align-items-center gap-3 gap-lg-4">
-                    <a href="#"
-                       class="text-white text-decoration-none icon-link-hover"
-                       title="Tìm kiếm"
-                       data-bs-toggle="modal"
-                       data-bs-target="#searchModal">
+                    <label for="searchToggle"
+                           class="text-white text-decoration-none icon-link-hover"
+                           title="Tìm kiếm"
+                           style="cursor: pointer;">
                         <i class="bi bi-search fs-5"></i>
-                    </a>
+                    </label>
 
                     @if (Session["UserId"] == null)
                     {
@@ -158,44 +93,49 @@
                     else
                     {
                         <div class="nav-item dropdown d-inline-block">
-                            <a href="#"
-                               class="text-white text-decoration-none icon-link-hover d-inline-flex align-items-center gap-1"
-                               id="userDropdown"
-                               role="button"
-                               data-bs-toggle="dropdown">
-                                <i class="bi bi-person-circle fs-5"></i>
-                                <span class="d-none d-xl-inline small fw-semibold">@Session["UserName"]</span>
-                            </a>
-                            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end border-secondary rounded-0 shadow-sm">
-                                <li class="px-3 py-2 small text-white-50 border-bottom border-secondary">
-                                    Vai trò: <strong class="text-white">@((Session["UserRole"] as string ?? "").ToUpper())</strong>
-                                </li>
-                                @if (currentRoleNav == "admin" || currentRoleNav == "pos" || currentRoleNav == "staff" || currentRoleNav == "kho")
-                                {
+                            <details class="nav-dropdown-details">
+                                <summary class="text-white text-decoration-none icon-link-hover d-inline-flex align-items-center gap-1"
+                                         id="userDropdown">
+                                    <i class="bi bi-person-circle fs-5 flex-shrink-0"></i>
+                                    <span class="user-name-text d-none d-xl-inline small fw-semibold"
+                                          title="@Session["UserName"]">
+                                        @Session["UserName"]
+                                    </span>
+                                </summary>
+                                <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end border-secondary rounded-0 shadow-sm">
+                                    <li class="px-3 py-2 small text-white-50 border-bottom border-secondary">
+                                        Vai trò: <strong class="text-white">@((Session["UserRole"] as string ?? "").ToUpper())</strong>
+                                    </li>
+                                    @{
+                                        string currentRoleNav = (Session["UserRole"] as string ?? "").Trim().ToLower();
+                                    }
+                                    @if (currentRoleNav == "admin" || currentRoleNav == "pos" || currentRoleNav == "staff" || currentRoleNav == "kho")
+                                    {
+                                        <li>
+                                            <a class="dropdown-item py-2 text-warning fw-semibold" href="@Url.Action("VaoKhuVucCuaToi", "Account")">
+                                                <i class="bi bi-speedometer2 me-2"></i>Khu vực làm việc
+                                            </a>
+                                        </li>
+                                    }
                                     <li>
-                                        <a class="dropdown-item py-2 text-warning fw-semibold" href="@Url.Action("VaoKhuVucCuaToi", "Account")">
-                                            <i class="bi bi-speedometer2 me-2"></i>Khu vực làm việc
+                                        <a class="dropdown-item py-2" href="@Url.Action("OrderHistory", "Customer")">
+                                            <i class="bi bi-clock-history me-2"></i>Lịch sử đơn hàng
                                         </a>
                                     </li>
-                                }
-                                <li>
-                                    <a class="dropdown-item py-2" href="@Url.Action("OrderHistory", "Customer")">
-                                        <i class="bi bi-clock-history me-2"></i>Lịch sử đơn hàng
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item py-2" href="@Url.Action("Cart", "Customer")">
-                                        <i class="bi bi-bag me-2"></i>Giỏ hàng của tôi
-                                    </a>
-                                </li>
-                                <li><hr class="dropdown-divider border-secondary" /></li>
-                                <li>
-                                    <form method="post" action="@Url.Action("DangXuat", "Account")" class="px-3 py-1 mb-0">
-                                        @Html.AntiForgeryToken()
-                                        <button type="submit" class="btn btn-sm btn-danger w-100 fw-semibold">Đăng xuất</button>
-                                    </form>
-                                </li>
-                            </ul>
+                                    <li>
+                                        <a class="dropdown-item py-2" href="@Url.Action("Cart", "Customer")">
+                                            <i class="bi bi-bag me-2"></i>Giỏ hàng của tôi
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider border-secondary" /></li>
+                                    <li>
+                                        <form method="post" action="@Url.Action("DangXuat", "Account")" class="px-3 py-1 mb-0">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-danger w-100 fw-semibold">Đăng xuất</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </details>
                         </div>
                     }
 
@@ -283,33 +223,41 @@
         </div>
     </footer>
 
-    <!-- Search Modal -->
-    <div class="modal fade" id="searchModal" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content bg-dark text-white rounded-4 border-secondary">
-                <div class="modal-header border-bottom border-secondary">
-                    <h5 class="modal-title fw-bold">Tìm Kiếm Thức Uống</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+    <!-- Checkbox điều khiển modal -->
+    <input type="checkbox" id="searchToggle" hidden>
+
+    <!-- Modal tìm kiếm -->
+    <div class="search-overlay">
+        <div class="search-modal-content">
+
+            <label for="searchToggle"
+                   class="search-close"
+                   title="Đóng">
+                &times;
+            </label>
+
+            <h4 class="mb-4">Tìm kiếm sản phẩm</h4>
+
+            <form action="@Url.Action("Products", "Customer")"
+                  method="get">
+
+                <div class="input-group">
+                    <input type="text"
+                           name="search"
+                           class="form-control"
+                           placeholder="Nhập tên thức uống..."
+                           required>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        <i class="bi bi-search"></i>
+                        Tìm kiếm
+                    </button>
                 </div>
-                <div class="modal-body">
-                    <form action="@Url.Action("Products", "Customer")" method="GET" class="d-flex">
-                        <input type="text"
-                               name="search"
-                               class="form-control rounded-pill rounded-end-0 bg-black text-white border-secondary shadow-none px-3"
-                               placeholder="Nhập tên thức uống cần tìm..."
-                               required />
-                        <button type="submit"
-                                class="btn btn-primary rounded-pill rounded-start-0 fw-bold px-4">
-                            TÌM
-                        </button>
-                    </form>
-                </div>
-            </div>
+
+            </form>
+
         </div>
     </div>
-
-    <!-- Scripts -->
-    <script src="@Url.Content("~/assets/js/bootstrap.bundle.min.js")"></script>
-    @RenderSection("scripts", required: false)
 </body>
 </html>

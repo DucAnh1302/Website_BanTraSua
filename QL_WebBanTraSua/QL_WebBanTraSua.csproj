@@ -48,6 +48,9 @@
     <Reference Include="EntityFramework, Version=5.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>packages\EntityFramework.5.0.0\lib\net45\EntityFramework.dll</HintPath>
     </Reference>
+    <Reference Include="Microsoft.CodeDom.Providers.DotNetCompilerPlatform, Version=2.0.1.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\lib\net45\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll</HintPath>
+    </Reference>
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="System" />
     <Reference Include="System.Data" />
@@ -124,11 +127,6 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Reference Include="Microsoft.CodeDom.Providers.DotNetCompilerPlatform">
-      <HintPath>packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\lib\net45\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll</HintPath>
-    </Reference>
-  </ItemGroup>
-  <ItemGroup>
     <Compile Include="App_Start\BundleConfig.cs" />
     <Compile Include="App_Start\FilterConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
@@ -140,69 +138,69 @@
     <Compile Include="Filters\RoleAuthorizeAttribute.cs" />
     <Compile Include="Helpers\InvoicePdfHelper.cs" />
     <Compile Include="Helpers\ProductImageHelper.cs" />
+    <Compile Include="Models\audit_logs.cs">
+      <DependentUpon>QuanLyHeThongBanTraSua.tt</DependentUpon>
+    </Compile>
     <Compile Include="Models\CartItem.cs" />
+    <Compile Include="Models\category.cs">
+      <DependentUpon>QuanLyHeThongBanTraSua.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\ingredient.cs">
+      <DependentUpon>QuanLyHeThongBanTraSua.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\inventory_transactions.cs">
+      <DependentUpon>QuanLyHeThongBanTraSua.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\order.cs">
+      <DependentUpon>QuanLyHeThongBanTraSua.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\order_items.cs">
+      <DependentUpon>QuanLyHeThongBanTraSua.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\order_item_toppings.cs">
+      <DependentUpon>QuanLyHeThongBanTraSua.tt</DependentUpon>
+    </Compile>
     <Compile Include="Models\PosViewModel.cs" />
+    <Compile Include="Models\pos_shifts.cs">
+      <DependentUpon>QuanLyHeThongBanTraSua.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\product.cs">
+      <DependentUpon>QuanLyHeThongBanTraSua.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\product_variants.cs">
+      <DependentUpon>QuanLyHeThongBanTraSua.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\QuanLyHeThongBanTraSua.Context.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>QuanLyHeThongBanTraSua.Context.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\QuanLyHeThongBanTraSua.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>QuanLyHeThongBanTraSua.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\QuanLyHeThongBanTraSua.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>QuanLyHeThongBanTraSua.edmx</DependentUpon>
+    </Compile>
+    <Compile Include="Models\recipe_details.cs">
+      <DependentUpon>QuanLyHeThongBanTraSua.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\topping.cs">
+      <DependentUpon>QuanLyHeThongBanTraSua.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\user.cs">
+      <DependentUpon>QuanLyHeThongBanTraSua.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\voucher.cs">
+      <DependentUpon>QuanLyHeThongBanTraSua.tt</DependentUpon>
+    </Compile>
     <Compile Include="Services\InventoryService.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
-    </Compile>
-    <Compile Include="Models\category.cs">
-      <DependentUpon>QuanLyHeThongBanTraSuaModels.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\ingredient.cs">
-      <DependentUpon>QuanLyHeThongBanTraSuaModels.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\inventory_transactions.cs">
-      <DependentUpon>QuanLyHeThongBanTraSuaModels.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\order.cs">
-      <DependentUpon>QuanLyHeThongBanTraSuaModels.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\order_items.cs">
-      <DependentUpon>QuanLyHeThongBanTraSuaModels.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\order_item_toppings.cs">
-      <DependentUpon>QuanLyHeThongBanTraSuaModels.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\product.cs">
-      <DependentUpon>QuanLyHeThongBanTraSuaModels.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\product_variants.cs">
-      <DependentUpon>QuanLyHeThongBanTraSuaModels.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\QuanLyHeThongBanTraSuaModels.Context.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>QuanLyHeThongBanTraSuaModels.Context.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\QuanLyHeThongBanTraSuaModels.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>QuanLyHeThongBanTraSuaModels.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\QuanLyHeThongBanTraSuaModels.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>QuanLyHeThongBanTraSuaModels.edmx</DependentUpon>
-    </Compile>
-    <Compile Include="Models\recipe_details.cs">
-      <DependentUpon>QuanLyHeThongBanTraSuaModels.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\topping.cs">
-      <DependentUpon>QuanLyHeThongBanTraSuaModels.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\user.cs">
-      <DependentUpon>QuanLyHeThongBanTraSuaModels.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\voucher.cs">
-      <DependentUpon>QuanLyHeThongBanTraSuaModels.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\audit_logs.cs">
-      <DependentUpon>QuanLyHeThongBanTraSuaModels.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\pos_shifts.cs">
-      <DependentUpon>QuanLyHeThongBanTraSuaModels.tt</DependentUpon>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
@@ -223,43 +221,132 @@
     <Content Include="Content\bootstrap.min.css" />
     <Content Include="Content\bootstrap.rtl.css" />
     <Content Include="Content\bootstrap.rtl.min.css" />
+    <Content Include="Content\css\account_css\DangKy.css" />
+    <Content Include="Content\css\account_css\DangNhap.css" />
+    <Content Include="Content\css\account_css\XacThucOtp.css" />
+    <Content Include="Content\css\admin_css\InHoaDon.css" />
+    <Content Include="Content\css\admin_css\LayoutAdmin.css" />
+    <Content Include="Content\css\customer_css\About.css" />
+    <Content Include="Content\css\customer_css\Cart.css" />
+    <Content Include="Content\css\customer_css\Checkout.css" />
+    <Content Include="Content\css\customer_css\Contact.css" />
+    <Content Include="Content\css\customer_css\Index.css" />
+    <Content Include="Content\css\customer_css\LayoutKhachHang.css" />
+    <Content Include="Content\css\customer_css\Products.css" />
+    <Content Include="Content\css\customer_css\Tips.css" />
+    <Content Include="Content\css\home_css\Layout.css" />
+    <Content Include="Content\css\kho_css\LayoutKho.css" />
+    <Content Include="Content\css\kho_css\NhapHang.css" />
+    <Content Include="Content\css\pos_css\InHoaDon.css" />
+    <Content Include="Content\css\pos_css\LayoutPos.css" />
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />
     <Content Include="Content\Site.css" />
-    <Content Include="Models\QuanLyHeThongBanTraSuaModels.Context.tt">
+    <Content Include="Content\css\about.css" />
+    <Content Include="Content\css\auth.css" />
+    <Content Include="Content\css\bootstrap.min.css" />
+    <Content Include="Content\css\bootstrap-icons.min.css" />
+    <Content Include="Content\css\contact.css" />
+    <Content Include="Content\css\index.css" />
+    <Content Include="Content\css\milktea.css" />
+    <Content Include="Content\css\products.css" />
+    <Content Include="Content\css\styles.css" />
+    <Content Include="Content\css\tips.css" />
+    <Content Include="Content\fonts\bootstrap-icons.woff" />
+    <Content Include="Content\fonts\bootstrap-icons.woff2" />
+    <Content Include="Content\images\products\1790588816_matchalatte4.jpd.jpg" />
+    <Content Include="Content\images\products\1790953856_trasuasocola.JPD.jpg" />
+    <Content Include="Content\images\products\1790953898_Rtravai2.jpd.jpg" />
+    <Content Include="Content\images\products\1792207014_cafe_den.png" />
+    <Content Include="Content\images\products\1792207082_ca-phe-bac-xiu-1024x683.jpg" />
+    <Content Include="Content\images\products\1792207110_trasuasocola2.JPD.jpg" />
+    <Content Include="Content\images\products\1792567504_SoBW5V07nTLnwEHpoXE72al7.jpg" />
+    <Content Include="Content\images\products\1792567519_Yifog4V20BxWeOH94nfHQuVn.jpg" />
+    <Content Include="Content\images\products\1792567531_PrlvYvZkWE6YzmVEiAM0MZhy.jpg" />
+    <Content Include="Content\images\products\1792567550_kTyuuxEXW6RkwZguL6pfwK4U.jpg" />
+    <Content Include="Content\images\products\1792567566_WR8GTjpKK60vthzbLhfR62oz.jpg" />
+    <Content Include="Content\images\products\1c855c0d876a408e91994f046e36cb55.jpg" />
+    <Content Include="Content\images\products\264c866237554ad5b1414c2a70056bed.jpg" />
+    <Content Include="Content\images\products\3Rg6xxcMFdpvq47UtjfoNDPUN6jeAL0C9LYMXK92.webp" />
+    <Content Include="Content\images\products\49cdbd9bb19a4a16a714eed5173204da.jpg" />
+    <Content Include="Content\images\products\4R9cQIDGAw1zNISpAaLgVmt5H7HMMEfE25xOQ2OZ.jpg" />
+    <Content Include="Content\images\products\8b3304d3feec481bac5b0ed69c66decc.jpg" />
+    <Content Include="Content\images\products\8ea6dc3980d84f37b4d5dd4fa6953593.png" />
+    <Content Include="Content\images\products\bac_xiu.jpg" />
+    <Content Include="Content\images\products\ca_phe_sua_da.jpg" />
+    <Content Include="Content\images\products\cacao-sua.jpg" />
+    <Content Include="Content\images\products\ca-phe-bac-xiu.jpg" />
+    <Content Include="Content\images\products\ca-phe-sua-da.png" />
+    <Content Include="Content\images\products\CieovRRKyGulovsjeBlDOxO0TY7gTqRsXg8F8rl2.webp" />
+    <Content Include="Content\images\products\cRVg26MD2JgBIugHAIKK1jLYaqEefz3zweIYV6Cl.jpg" />
+    <Content Include="Content\images\products\dau_tay_da_xay.jpg" />
+    <Content Include="Content\images\products\DauTayDaXay.jpg" />
+    <Content Include="Content\images\products\dau-tay-da-xay.jpg" />
+    <Content Include="Content\images\products\f9665c2087c54dacb99c7a796a12a6c5.jpg" />
+    <Content Include="Content\images\products\FqRClO90L2z4X2v9lTcPOJgmniOQUEgS28uZsI9C.png" />
+    <Content Include="Content\images\products\hong_tra_dao_cam_sa.jpg" />
+    <Content Include="Content\images\products\hong-tra-dao-cam-sa.jpg" />
+    <Content Include="Content\images\products\hong-tra-sua.jpg" />
+    <Content Include="Content\images\products\i0VQtyy1YZQjn998VaBbguEckDYDyR77L18uTrwj.webp" />
+    <Content Include="Content\images\products\ivlRlzlndUzsfCYVCrUcCTAmYcWA64tRaZxZRh13.webp" />
+    <Content Include="Content\images\products\J5FIT2laIfQgu5ZruKQyZsnsvi8KIxu0iMZkbyvv.jpg" />
+    <Content Include="Content\images\products\KylLi7oTWtYkHk58OzfWrxvlUhKEu0AQiRv2qlve.webp" />
+    <Content Include="Content\images\products\matcha-machiato.jpg" />
+    <Content Include="Content\images\products\mgfPZtf1sHsOLBmYOEqF57JTgyHscby12thBiq5d.webp" />
+    <Content Include="Content\images\products\nvsHhrnn5FVSmNV8yUmCeIeseLwm6Ahrccaa7dzN.jpg" />
+    <Content Include="Content\images\products\socola_da_xay.jpg" />
+    <Content Include="Content\images\products\socola-da-xay.jpg" />
+    <Content Include="Content\images\products\tra_chanh.jpg" />
+    <Content Include="Content\images\products\tra_sua_khoai_mon.jpg" />
+    <Content Include="Content\images\products\tra_sua_matcha.jpg" />
+    <Content Include="Content\images\products\tra_sua_truyen_thong.jpg" />
+    <Content Include="Content\images\products\tra_vai.jpg" />
+    <Content Include="Content\images\products\tra-chanh.jpg" />
+    <Content Include="Content\images\products\tra-sua-khoai-mon.jpg" />
+    <Content Include="Content\images\products\tra-sua-matcha.jpg" />
+    <Content Include="Content\images\products\tra-sua-socola.jpg" />
+    <Content Include="Content\images\products\tra-sua-tran-chau-duong-den.jpg" />
+    <Content Include="Content\images\products\tra-sua-truyen-thong.jpg" />
+    <Content Include="Content\images\products\tra-vai.jpg" />
+    <Content Include="Content\images\web\photo-1497534446932-c925b458314e.jpg" />
+    <Content Include="Content\images\web\photo-1507003211169-0a1dd7228f2d.jpg" />
+    <Content Include="Content\images\web\photo-1513558161293-cdaf765ed2fd.jpg" />
+    <Content Include="Content\images\web\photo-1515823662972-da6a2e4d3002.jpg" />
+    <Content Include="Content\images\web\photo-1517248135467-4c7edcad34c4.jpg" />
+    <Content Include="Content\images\web\photo-1517701604599-bb29b565090c.jpg" />
+    <Content Include="Content\images\web\photo-1517841905240-472988babdf9.jpg" />
+    <Content Include="Content\images\web\photo-1521017432531-fbd92d768814.jpg" />
+    <Content Include="Content\images\web\photo-1522071820081-009f0129c71c.jpg" />
+    <Content Include="Content\images\web\photo-1534528741775-53994a69daeb.jpg" />
+    <Content Include="Content\images\web\photo-1534778101976-62847782c213.jpg" />
+    <Content Include="Content\images\web\photo-1536256263959-770b48d82b0a.jpg" />
+    <Content Include="Content\images\web\photo-1541658016709-82535e94bc69.jpg" />
+    <Content Include="Content\images\web\photo-1544787219-7f47ccb76574.jpg" />
+    <Content Include="Content\images\web\photo-1554118811-1e0d58224f24.jpg" />
+    <Content Include="Content\images\web\photo-1556679343-c7306c1976bc.jpg" />
+    <Content Include="Content\images\web\photo-1556881286-fc6915169721.jpg" />
+    <Content Include="Content\images\web\photo-1559925393-8be0ec4767c8.jpg" />
+    <Content Include="Content\images\web\photo-1563822249548-9a72b6353cd1.jpg" />
+    <Content Include="Content\images\web\photo-1571934811356-5cc061b6821f.jpg" />
+    <Content Include="Content\images\web\photo-1572490122747-3968b75cc699.jpg" />
+    <Content Include="Content\videos\14466015_1920_1080_30fps.mp4" />
+    <Content Include="Models\QuanLyHeThongBanTraSua.Context.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
-      <LastGenOutput>QuanLyHeThongBanTraSuaModels.Context.cs</LastGenOutput>
-      <DependentUpon>QuanLyHeThongBanTraSuaModels.edmx</DependentUpon>
+      <DependentUpon>QuanLyHeThongBanTraSua.edmx</DependentUpon>
+      <LastGenOutput>QuanLyHeThongBanTraSua.Context.cs</LastGenOutput>
     </Content>
-    <Content Include="Models\QuanLyHeThongBanTraSuaModels.tt">
+    <Content Include="Models\QuanLyHeThongBanTraSua.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
-      <DependentUpon>QuanLyHeThongBanTraSuaModels.edmx</DependentUpon>
-      <LastGenOutput>QuanLyHeThongBanTraSuaModels.cs</LastGenOutput>
+      <DependentUpon>QuanLyHeThongBanTraSua.edmx</DependentUpon>
+      <LastGenOutput>QuanLyHeThongBanTraSua.cs</LastGenOutput>
     </Content>
-    <Content Include="Scripts\bootstrap.bundle.js" />
-    <Content Include="Scripts\bootstrap.bundle.min.js" />
-    <Content Include="Scripts\bootstrap.esm.js" />
-    <Content Include="Scripts\bootstrap.esm.min.js" />
-    <Content Include="Scripts\bootstrap.js" />
-    <Content Include="Scripts\bootstrap.min.js" />
-    <EntityDeploy Include="Models\QuanLyHeThongBanTraSuaModels.edmx">
+    <EntityDeploy Include="Models\QuanLyHeThongBanTraSua.edmx">
       <Generator>EntityModelCodeGenerator</Generator>
-      <LastGenOutput>QuanLyHeThongBanTraSuaModels.Designer.cs</LastGenOutput>
+      <LastGenOutput>QuanLyHeThongBanTraSua.Designer.cs</LastGenOutput>
     </EntityDeploy>
-    <Content Include="Models\QuanLyHeThongBanTraSuaModels.edmx.diagram">
-      <DependentUpon>QuanLyHeThongBanTraSuaModels.edmx</DependentUpon>
+    <Content Include="Models\QuanLyHeThongBanTraSua.edmx.diagram">
+      <DependentUpon>QuanLyHeThongBanTraSua.edmx</DependentUpon>
     </Content>
-    <None Include="Scripts\jquery-3.7.0.intellisense.js" />
-    <Content Include="Scripts\jquery-3.7.0.js" />
-    <Content Include="Scripts\jquery-3.7.0.min.js" />
-    <Content Include="Scripts\jquery-3.7.0.slim.js" />
-    <Content Include="Scripts\jquery-3.7.0.slim.min.js" />
-    <None Include="Scripts\jquery.validate-vsdoc.js" />
-    <Content Include="Scripts\jquery.validate.js" />
-    <Content Include="Scripts\jquery.validate.min.js" />
-    <Content Include="Scripts\jquery.validate.unobtrusive.js" />
-    <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
-    <Content Include="Scripts\modernizr-2.8.3.js" />
     <Content Include="Web.config" />
     <Content Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
@@ -357,14 +444,6 @@
     <Content Include="Content\bootstrap-grid.min.css.map" />
     <Content Include="Content\bootstrap-grid.css.map" />
     <None Include="packages.config" />
-    <Content Include="Scripts\bootstrap.min.js.map" />
-    <Content Include="Scripts\bootstrap.js.map" />
-    <Content Include="Scripts\bootstrap.esm.min.js.map" />
-    <Content Include="Scripts\bootstrap.esm.js.map" />
-    <Content Include="Scripts\bootstrap.bundle.min.js.map" />
-    <Content Include="Scripts\bootstrap.bundle.js.map" />
-    <Content Include="Scripts\jquery-3.7.0.slim.min.map" />
-    <Content Include="Scripts\jquery-3.7.0.min.map" />
   </ItemGroup>
   <ItemGroup>
     <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />

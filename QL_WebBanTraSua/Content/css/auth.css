@@ -1,0 +1,78 @@
+﻿/* =========================================
+   AUTH PAGES SPLIT-SCREEN STYLES
+   ========================================= */
+
+/* Cá»™t hÃ¬nh áº£nh Lookbook bÃªn trÃ¡i */
+.auth-image-col {
+    background-image: url('../images/pexels-badhon-35750806.jpg'); /* Sá»­ dá»¥ng hÃ¬nh cÃ³ sáºµn trong dá»± Ã¡n */
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+/* TÃ¹y chá»‰nh Bootstrap Floating Labels cho Dark Mode */
+.form-floating > .form-control {
+    background-color: transparent !important; /* Ná»n trong suá»‘t */
+    border: none;
+    border-bottom: 1px solid #adb5bd; /* Viá»n dÆ°á»›i xÃ¡m sÃ¡ng hÆ¡n */
+    color: #fff !important; /* Chá»¯ gÃµ vÃ o mÃ u tráº¯ng */
+    box-shadow: none !important; /* Bá» shadow xanh cá»§a Bootstrap */
+}
+
+.form-floating > .form-control:focus {
+    border-bottom-color: #df6743; /* Chuyá»ƒn viá»n dÆ°á»›i thÃ nh cam khi Focus */
+}
+
+.form-floating > label {
+    color: #adb5bd; /* Chá»¯ placeholder mÃ u xÃ¡m sÃ¡ng hÆ¡n */
+    padding-left: 0;
+}
+
+/* Khi cÃ³ chá»¯ hoáº·c focus thÃ¬ Label chuyá»ƒn mÃ u tráº¯ng */
+.form-floating > .form-control:focus ~ label,
+.form-floating > .form-control:not(:placeholder-shown) ~ label {
+    color: #fff;
+    transform: scale(0.85) translateY(-1.5rem) translateX(-0.15rem);
+}
+
+/* Sá»­a lá»—i tá»± Ä‘á»™ng Ä‘iá»n (autofill) cá»§a trÃ¬nh duyá»‡t lÃ m máº¥t background trong suá»‘t */
+.form-floating > .form-control:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 30px #212529 inset !important;
+    -webkit-text-fill-color: white !important;
+    border-bottom: 1px solid #df6743 !important;
+}
+
+/* CÃ¡c link phá»¥ */
+.auth-link {
+    color: #adb5bd;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.auth-link:hover {
+    color: #df6743;
+}
+
+/* NÃºt ÄÄƒng nháº­p/ÄÄƒng kÃ½ */
+.btn-auth-submit {
+    background-color: #df6743;
+    color: #fff;
+    transition: background-color 0.3s ease, opacity 0.3s ease;
+}
+
+.btn-auth-submit:hover {
+    background-color: #c85a3a;
+    opacity: 0.9;
+    color: #fff;
+}
+
+/* Custom Checkbox Dark Mode */
+.form-check-input.dark-check {
+    background-color: transparent;
+    border-color: #adb5bd;
+}
+
+.form-check-input.dark-check:checked {
+    background-color: #df6743;
+    border-color: #df6743;
+}

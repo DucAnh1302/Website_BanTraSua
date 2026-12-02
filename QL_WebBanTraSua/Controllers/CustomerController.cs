@@ -189,7 +189,7 @@ namespace QL_WebBanTraSua.Controllers
             var variant = data.product_variants.FirstOrDefault(v => v.id == variantId);
             if (variant == null || variant.product == null || !variant.product.is_active)
             {
-                TempData["ErrorMessage"] = "Sản phẩm hiện không khả dụng.";
+                Session["ErrorMessage"] = "Sản phẩm hiện không khả dụng.";
                 return RedirectToAction("Products");
             }
 
@@ -376,13 +376,13 @@ namespace QL_WebBanTraSua.Controllers
             var v = InventoryService.EvaluateVoucher(data, voucherCode, subtotal, customerTier, out discount, out err);
             if (v == null)
             {
-                TempData["VoucherError"] = err;
+                Session["VoucherError"] = err;
                 return RedirectToAction("Checkout");
             }
 
             Session[VoucherSessionKey] = v;
             Session[DiscountSessionKey] = discount;
-            TempData["VoucherSuccess"] = $"Áp dụng mã thành công! Bạn được giảm {discount:N0}đ.";
+            Session["VoucherSuccess"] = $"Áp dụng mã thành công! Bạn được giảm {discount:N0}đ.";
 
             return RedirectToAction("Checkout");
         }
@@ -391,7 +391,7 @@ namespace QL_WebBanTraSua.Controllers
         {
             Session[VoucherSessionKey] = null;
             Session[DiscountSessionKey] = 0m;
-            TempData["VoucherSuccess"] = "Đã hủy áp dụng mã giảm giá.";
+            Session["VoucherSuccess"] = "Đã hủy áp dụng mã giảm giá.";
             return RedirectToAction("Checkout");
         }
 
@@ -402,7 +402,7 @@ namespace QL_WebBanTraSua.Controllers
             var cart = GetCart();
             if (cart.Count == 0)
             {
-                TempData["ErrorMessage"] = "Giỏ hàng của bạn đang trống.";
+                Session["ErrorMessage"] = "Giỏ hàng của bạn đang trống.";
                 return RedirectToAction("Products");
             }
 
@@ -415,7 +415,7 @@ namespace QL_WebBanTraSua.Controllers
 
             if (string.IsNullOrWhiteSpace(shippingName) || string.IsNullOrWhiteSpace(shippingPhone) || string.IsNullOrWhiteSpace(shippingAddress))
             {
-                TempData["CheckoutError"] = "Vui lòng nhập đầy đủ thông tin người nhận (Họ tên, SĐT, Địa chỉ).";
+                Session["CheckoutError"] = "Vui lòng nhập đầy đủ thông tin người nhận (Họ tên, SĐT, Địa chỉ).";
                 return RedirectToAction("Checkout");
             }
 

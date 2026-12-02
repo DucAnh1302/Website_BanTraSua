@@ -4,43 +4,14 @@
 }
 
 @section styles {
-    <link rel="stylesheet" href="@Url.Content("~/assets/css/about.css")" />
-    <style>
-        .hover-lift {
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-        .hover-lift:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 12px 24px rgba(0,0,0,0.08) !important;
-        }
-        .step-number {
-            font-size: 1.5rem;
-            font-weight: 800;
-            color: #d4a373;
-            letter-spacing: -1px;
-        }
-        .stat-card {
-            background: #fff;
-            border-radius: 12px;
-            border: 1px solid rgba(0,0,0,0.06);
-        }
-        .gallery-img {
-            height: 250px;
-            object-fit: cover;
-            width: 100%;
-            border-radius: 12px;
-            transition: opacity 0.3s ease;
-        }
-        .gallery-img:hover {
-            opacity: 0.92;
-        }
-    </style>
+    <link rel="stylesheet" href="@Url.Content("~/Content/css/about.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/css/customer_css/About.css")" />
 }
 
 <main class="bg-light text-dark">
     <!-- 1. HERO BANNER -->
     <section class="about-hero-section d-flex align-items-center justify-content-center text-center position-relative w-100 overflow-hidden"
-             style="min-height: 420px; background: url('https://images.unsplash.com/photo-1576092762791-dd9e2220afa1?q=80&w=1920&auto=format&fit=crop') center/cover no-repeat;">
+             style="min-height: 420px; background: url('@Url.Content("~/Content/images/web/photo-1544787219-7f47ccb76574.jpg")') center/cover no-repeat;">
         <div class="position-absolute top-0 start-0 w-100 h-100" style="background: rgba(18, 18, 18, 0.7);"></div>
         
         <div class="container position-relative py-5" style="z-index: 2;">
@@ -88,7 +59,7 @@
             <!-- Khởi Nguồn -->
             <div class="row align-items-center mb-5 pb-5 border-bottom border-light-subtle">
                 <div class="col-lg-6 mb-4 mb-lg-0">
-                    <img src="https://images.unsplash.com/photo-1541658016709-82535e94bc69?q=80&w=900&auto=format&fit=crop"
+                    <img src="@Url.Content("~/Content/images/web/photo-1541658016709-82535e94bc69.jpg")"
                          alt="Ly trà sữa"
                          class="img-fluid rounded-4 shadow-sm w-100"
                          style="object-fit: cover; aspect-ratio: 4/3;" />
@@ -146,7 +117,7 @@
                     </div>
                 </div>
                 <div class="col-lg-6">
-                    <img src="https://images.unsplash.com/photo-1571934811356-5cc061b6821f?q=80&w=900&auto=format&fit=crop"
+                    <img src="@Url.Content("~/Content/images/web/photo-1571934811356-5cc061b6821f.jpg")"
                          alt="Thu hoạch lá trà"
                          class="img-fluid rounded-4 shadow-sm w-100"
                          style="object-fit: cover; aspect-ratio: 4/3;" />
@@ -167,7 +138,7 @@
             <div class="row g-4">
                 <div class="col-md-6 col-lg-3">
                     <div class="card h-100 border-0 rounded-4 shadow-sm hover-lift overflow-hidden bg-light">
-                        <img src="https://images.unsplash.com/photo-1563822249548-9a72b6353cd1?q=80&w=600&auto=format&fit=crop"
+                        <img src="@Url.Content("~/Content/images/web/photo-1563822249548-9a72b6353cd1.jpg")"
                              class="card-img-top" style="height: 170px; object-fit: cover;" alt="Tuyển chọn lá trà">
                         <div class="card-body p-4 text-center">
                             <div class="step-number mb-2">01</div>
@@ -179,7 +150,7 @@
 
                 <div class="col-md-6 col-lg-3">
                     <div class="card h-100 border-0 rounded-4 shadow-sm hover-lift overflow-hidden bg-light">
-                        <img src="https://images.unsplash.com/photo-1556881286-fc6915169721?q=80&w=600&auto=format&fit=crop"
+                        <img src="@Url.Content("~/Content/images/web/photo-1556881286-fc6915169721.jpg")"
                              class="card-img-top" style="height: 170px; object-fit: cover;" alt="Ủ trà">
                         <div class="card-body p-4 text-center">
                             <div class="step-number mb-2">02</div>
@@ -191,7 +162,7 @@
 
                 <div class="col-md-6 col-lg-3">
                     <div class="card h-100 border-0 rounded-4 shadow-sm hover-lift overflow-hidden bg-light">
-                        <img src="https://images.unsplash.com/photo-1517701604599-bb29b565090c?q=80&w=600&auto=format&fit=crop"
+                        <img src="@Url.Content("~/Content/images/web/photo-1517701604599-bb29b565090c.jpg")"
                              class="card-img-top" style="height: 170px; object-fit: cover;" alt="Nấu topping">
                         <div class="card-body p-4 text-center">
                             <div class="step-number mb-2">03</div>
@@ -203,7 +174,7 @@
 
                 <div class="col-md-6 col-lg-3">
                     <div class="card h-100 border-0 rounded-4 shadow-sm hover-lift overflow-hidden bg-light">
-                        <img src="https://images.unsplash.com/photo-1559925393-8be0ec4767c8?q=80&w=600&auto=format&fit=crop"
+                        <img src="@Url.Content("~/Content/images/web/photo-1559925393-8be0ec4767c8.jpg")"
                              class="card-img-top" style="height: 170px; object-fit: cover;" alt="Pha chế">
                         <div class="card-body p-4 text-center">
                             <div class="step-number mb-2">04</div>
@@ -227,19 +198,19 @@
 
             <div class="row g-3">
                 <div class="col-6 col-md-3">
-                    <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=600&auto=format&fit=crop"
+                    <img src="@Url.Content("~/Content/images/web/photo-1554118811-1e0d58224f24.jpg")"
                          class="gallery-img shadow-sm" alt="Không gian quán">
                 </div>
                 <div class="col-6 col-md-3">
-                    <img src="https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?q=80&w=600&auto=format&fit=crop"
+                    <img src="@Url.Content("~/Content/images/web/photo-1513558161293-cdaf765ed2fd.jpg")"
                          class="gallery-img shadow-sm" alt="Trà trái cây">
                 </div>
                 <div class="col-6 col-md-3">
-                    <img src="https://images.unsplash.com/photo-1536256263959-770b48d82b0a?q=80&w=600&auto=format&fit=crop"
+                    <img src="@Url.Content("~/Content/images/web/photo-1536256263959-770b48d82b0a.jpg")"
                          class="gallery-img shadow-sm" alt="Matcha">
                 </div>
                 <div class="col-6 col-md-3">
-                    <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=600&auto=format&fit=crop"
+                    <img src="@Url.Content("~/Content/images/web/photo-1522071820081-009f0129c71c.jpg")"
                          class="gallery-img shadow-sm" alt="Barista">
                 </div>
             </div>
