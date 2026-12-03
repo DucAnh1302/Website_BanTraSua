@@ -11,15 +11,14 @@ namespace QL_WebBanTraSua.Controllers
     {
         private db_trasuaEntities db = new db_trasuaEntities();
 
+        // Giải phóng kết nối cơ sở dữ liệu khi controller kết thúc
         protected override void Dispose(bool disposing)
         {
             if (disposing) db.Dispose();
             base.Dispose(disposing);
         }
 
-        // ========================================================
-        // 1. ĐĂNG NHẬP (1 BƯỚC CHO CUSTOMER, OTP CHO ADMIN / KHO / POS)
-        // ========================================================
+        // Hiển thị trang đăng nhập cho người dùng
         public ActionResult DangNhap(string returnUrl)
         {
             ViewBag.ReturnUrl = returnUrl;
@@ -31,6 +30,7 @@ namespace QL_WebBanTraSua.Controllers
             return View();
         }
 
+        // Kiểm tra email, mật khẩu khi đăng nhập (tài khoản nội bộ chuyển qua bước OTP, khách hàng vào thẳng)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult DangNhap(string email, string password, string returnUrl)
@@ -116,9 +116,7 @@ namespace QL_WebBanTraSua.Controllers
             return CompleteLoginAndRedirect(user, returnUrl);
         }
 
-        // ========================================================
-        // 2. XÁC THỰC OTP (DÀNH CHO ADMIN, KHO, POS / NHÂN VIÊN)
-        // ========================================================
+        // Hiển thị màn hình nhập mã OTP 6 chữ số cho tài khoản nội bộ
         public ActionResult XacThucOtp()
         {
             if (Session["OtpUserId"] == null)
@@ -144,6 +142,7 @@ namespace QL_WebBanTraSua.Controllers
             return View();
         }
 
+        // Đối chiếu mã OTP người dùng nhập và kiểm tra hạn sử dụng 10 phút
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult XacThucOtp(string code)
@@ -211,6 +210,7 @@ namespace QL_WebBanTraSua.Controllers
             return CompleteLoginAndRedirect(user, returnUrl);
         }
 
+        // Tạo và lưu lại mã OTP 6 chữ số mới vào Session
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult GuiLaiOtp()
@@ -244,14 +244,13 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("XacThucOtp");
         }
 
-        // ========================================================
-        // 3. ĐĂNG KÝ KHÁCH HÀNG MỚI
-        // ========================================================
+        // Hiển thị trang đăng ký tài khoản khách hàng mới
         public ActionResult DangKy()
         {
             return View();
         }
 
+        // Kiểm tra dữ liệu, tạo tài khoản khách hàng mới và tự động đăng nhập
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult DangKy(string name, string email, string phone, string password, string confirm_password)
@@ -314,9 +313,7 @@ namespace QL_WebBanTraSua.Controllers
             return CompleteLoginAndRedirect(newCustomer, null);
         }
 
-        // ========================================================
-        // 4. ĐĂNG XUẤT & TRANG TỪ CHỐI QUYỀN
-        // ========================================================
+        // Ghi nhật ký đăng xuất, xóa thông tin phiên đăng nhập và quay về trang khách hàng
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult DangXuat()
@@ -348,6 +345,7 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("Index", "Customer");
         }
 
+        // Hiển thị trang thông báo khi người dùng không đủ quyền truy cập
         public ActionResult KhongCoQuyen()
         {
             ViewBag.UserRole = Session["UserRole"] as string;
@@ -355,13 +353,14 @@ namespace QL_WebBanTraSua.Controllers
             return View();
         }
 
+        // Chuyển hướng người dùng đến phân hệ tương ứng với vai trò hiện tại
         public ActionResult VaoKhuVucCuaToi()
         {
             string role = (Session["UserRole"] as string ?? "").Trim().ToLower();
             return RedirectByRole(role);
         }
 
-        // ---------- Helpers ----------
+        // Lưu thông tin tài khoản vào Session và chuyển về trang đích hoặc phân hệ phù hợp
         private ActionResult CompleteLoginAndRedirect(user u, string returnUrl)
         {
             Session["UserId"] = u.id;
@@ -385,6 +384,7 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectByRole((u.role ?? "customer").Trim().ToLower());
         }
 
+        // Điều hướng về trang chủ của từng vai trò (admin, pos, kho, customer)
         private ActionResult RedirectByRole(string role)
         {
             switch (role)
@@ -401,6 +401,7 @@ namespace QL_WebBanTraSua.Controllers
             }
         }
 
+        // Xóa thông tin phiên đăng nhập hiện tại trong Session
         private void ClearAuthSession()
         {
             Session["UserId"] = null;
@@ -410,6 +411,7 @@ namespace QL_WebBanTraSua.Controllers
             Session["UserPhone"] = null;
         }
 
+        // Xóa mã OTP và thông tin xác thực tạm khỏi Session
         private void ClearOtpSession()
         {
             Session["OtpUserId"] = null;
@@ -418,6 +420,7 @@ namespace QL_WebBanTraSua.Controllers
             Session["OtpReturnUrl"] = null;
         }
 
+        // Sinh ngẫu nhiên mã OTP gồm 6 chữ số
         private static string GenerateSixDigitOtp()
         {
             using (var rng = new RNGCryptoServiceProvider())

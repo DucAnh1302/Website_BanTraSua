@@ -16,6 +16,7 @@ namespace QL_WebBanTraSua.Controllers
     {
         db_trasuaEntities data = new db_trasuaEntities();
 
+        // Giải phóng kết nối cơ sở dữ liệu khi controller kết thúc
         protected override void Dispose(bool dangGiaiPhong)
         {
             if (dangGiaiPhong)
@@ -25,9 +26,7 @@ namespace QL_WebBanTraSua.Controllers
             base.Dispose(dangGiaiPhong);
         }
 
-        // ========================================================
-        // HÀM HỖ TRỢ NỘI BỘ (ĐỌC FORM, HOÀN KHO, ĐIỂM, NHẬT KÝ)
-        // ========================================================
+        // Đọc giá trị số nguyên dài (ID) từ FormCollection, trả về 0 nếu không hợp lệ
         private long LayMaTuForm(FormCollection fc, string tenTruong)
         {
             long ketQua;
@@ -38,6 +37,7 @@ namespace QL_WebBanTraSua.Controllers
             return 0;
         }
 
+        // Đọc chuỗi văn bản từ FormCollection và cắt khoảng trắng hai đầu
         private string LayChuoiTuForm(FormCollection fc, string tenTruong)
         {
             if (fc == null || string.IsNullOrEmpty(fc[tenTruong]))
@@ -47,12 +47,14 @@ namespace QL_WebBanTraSua.Controllers
             return fc[tenTruong].Trim();
         }
 
+        // Đọc giá trị đúng/sai từ ô checkbox hoặc radio trong FormCollection
         private bool LayTrangThaiTuForm(FormCollection fc, string tenTruong)
         {
             string giaTri = LayChuoiTuForm(fc, tenTruong).ToLower();
             return giaTri.Contains("true");
         }
 
+        // Đọc giá trị tiền tệ kiểu decimal từ FormCollection
         private decimal? LaySoTienTuForm(FormCollection fc, string tenTruong)
         {
             string giaTri = LayChuoiTuForm(fc, tenTruong);
@@ -70,6 +72,7 @@ namespace QL_WebBanTraSua.Controllers
             return null;
         }
 
+        // Đọc giá trị số thực kiểu double từ FormCollection
         private double? LaySoThucTuForm(FormCollection fc, string tenTruong)
         {
             string giaTri = LayChuoiTuForm(fc, tenTruong);
@@ -87,6 +90,7 @@ namespace QL_WebBanTraSua.Controllers
             return null;
         }
 
+        // Đọc giá trị số nguyên int từ FormCollection
         private int? LaySoNguyenTuForm(FormCollection fc, string tenTruong)
         {
             string giaTri = LayChuoiTuForm(fc, tenTruong);
@@ -100,6 +104,7 @@ namespace QL_WebBanTraSua.Controllers
             return null;
         }
 
+        // Lưu tệp ảnh tải lên vào thư mục Content/images/products và trả về đường dẫn tương đối
         private string LuuAnhSanPham(HttpPostedFileBase tepAnh)
         {
             if (tepAnh == null || tepAnh.ContentLength <= 0) return null;
@@ -115,6 +120,7 @@ namespace QL_WebBanTraSua.Controllers
             return "products/" + tenTepMoi;
         }
 
+        // Thêm, cập nhật hoặc xóa biến thể size (S, M, L) theo lựa chọn trên form
         private void CapNhatBienTheSize(product sp, string tenSize, bool duocChon, decimal? giaSize)
         {
             var bienTheCu = sp.product_variants != null
@@ -150,6 +156,7 @@ namespace QL_WebBanTraSua.Controllers
             }
         }
 
+        // Xác định hạng thành viên (Đồng, Bạc, Vàng, Kim Cương) dựa trên tổng điểm
         private string XacDinhHangThanhVien(int soDiem)
         {
             if (soDiem >= 1000) return "Kim Cương";
@@ -158,6 +165,7 @@ namespace QL_WebBanTraSua.Controllers
             return "Đồng";
         }
 
+        // Cộng điểm tích lũy cho khách hàng khi đơn hàng hoàn thành (1 điểm / 10.000đ)
         private void CongDiemThanhVien(user khachHang, decimal tongThanhToan)
         {
             if (khachHang == null) return;
@@ -169,6 +177,7 @@ namespace QL_WebBanTraSua.Controllers
             khachHang.updated_at = DateTime.Now;
         }
 
+        // Trừ lại điểm tích lũy nếu đơn đã hoàn thành bị chuyển sang hủy
         private void TruDiemThanhVien(user khachHang, decimal tongThanhToan)
         {
             if (khachHang == null) return;
@@ -180,6 +189,7 @@ namespace QL_WebBanTraSua.Controllers
             khachHang.updated_at = DateTime.Now;
         }
 
+        // Hoàn lại số lượng nguyên liệu đã trừ về kho khi hủy đơn hàng (tránh hoàn trùng)
         private void HoanKhoKhiHuyDon(order donHang)
         {
             if (donHang == null) return;
@@ -219,6 +229,7 @@ namespace QL_WebBanTraSua.Controllers
             }
         }
 
+        // Ghi nhận thao tác quản trị vào bảng nhật ký hệ thống (audit_logs)
         private void GhiNhatKy(string hanhDong, string moTa, string loaiDoiTuong, string maDoiTuong)
         {
             long? maNguoiDung = Session["UserId"] != null ? (long?)Convert.ToInt64(Session["UserId"]) : null;
@@ -241,9 +252,7 @@ namespace QL_WebBanTraSua.Controllers
             });
         }
 
-        // ========================================================
-        // 1. TRANG TỔNG QUAN QUẢN TRỊ
-        // ========================================================
+        // Hiển thị trang tổng quan với doanh thu, số lượng đơn, cảnh báo tồn kho và đơn gần đây
         public ActionResult Index()
         {
             ViewBag.ActiveMenu = "Dashboard";
@@ -301,9 +310,7 @@ namespace QL_WebBanTraSua.Controllers
             return View(dsDonGanDay);
         }
 
-        // ========================================================
-        // 2. QUẢN LÝ SẢN PHẨM
-        // ========================================================
+        // Hiển thị danh sách món nước và lọc theo từ khóa, danh mục, trạng thái bán
         public ActionResult QuanLySanPham(string tuKhoa, long? maDanhMuc, string trangThai)
         {
             ViewBag.ActiveMenu = "SanPham";
@@ -342,7 +349,7 @@ namespace QL_WebBanTraSua.Controllers
             return View(dsSanPham);
         }
 
-        // GET: Thêm sản phẩm
+        // Hiển thị form thêm mới món nước cùng danh sách danh mục
         public ActionResult ThemSanPham()
         {
             ViewBag.ActiveMenu = "SanPham";
@@ -353,9 +360,10 @@ namespace QL_WebBanTraSua.Controllers
             return View();
         }
 
-        // POST: Thêm sản phẩm
+        // Nhận dữ liệu form, lưu món nước mới, ảnh đại diện và các size áp dụng
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Nhận dữ liệu form, lưu món nước mới, ảnh đại diện và các size áp dụng
         public ActionResult ThemSanPham(FormCollection fc, HttpPostedFileBase tepAnh)
         {
             ViewBag.ActiveMenu = "SanPham";
@@ -428,7 +436,7 @@ namespace QL_WebBanTraSua.Controllers
             return View(spMoi);
         }
 
-        // GET: Sửa sản phẩm
+        // Hiển thị form chỉnh sửa món nước kèm giá và trạng thái các size hiện có
         public ActionResult SuaSanPham(long id)
         {
             ViewBag.ActiveMenu = "SanPham";
@@ -455,9 +463,10 @@ namespace QL_WebBanTraSua.Controllers
             return View(sp);
         }
 
-        // POST: Sửa sản phẩm
+        // Cập nhật thông tin món nước, ảnh mới và bảng giá size từ form
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Cập nhật thông tin món nước, ảnh mới và bảng giá size từ form
         public ActionResult SuaSanPham(FormCollection fc, HttpPostedFileBase tepAnh)
         {
             ViewBag.ActiveMenu = "SanPham";
@@ -535,9 +544,10 @@ namespace QL_WebBanTraSua.Controllers
             return View(spCu);
         }
 
-        // POST: Xóa sản phẩm
+        // Xóa món nước nếu chưa có đơn hàng, hoặc chuyển sang tạm ngưng bán nếu đã phát sinh đơn
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Xóa món nước nếu chưa có đơn hàng, hoặc chuyển sang tạm ngưng bán nếu đã phát sinh đơn
         public ActionResult XoaSanPham(FormCollection fc)
         {
             long id = LayMaTuForm(fc, "id");
@@ -569,9 +579,10 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("QuanLySanPham");
         }
 
-        // POST: Đổi trạng thái hiển thị sản phẩm
+        // Đổi nhanh trạng thái đang bán / tạm ngưng của món nước
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Đổi nhanh trạng thái đang bán / tạm ngưng của món nước
         public ActionResult DoiTrangThaiSanPham(FormCollection fc)
         {
             long id = LayMaTuForm(fc, "id");
@@ -586,9 +597,7 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("QuanLySanPham");
         }
 
-        // ========================================================
-        // 3. QUẢN LÝ DANH MỤC SẢN PHẨM
-        // ========================================================
+        // Hiển thị danh sách danh mục món nước và lọc theo từ khóa
         public ActionResult QuanLyDanhMuc(string tuKhoa)
         {
             ViewBag.ActiveMenu = "DanhMuc";
@@ -605,8 +614,10 @@ namespace QL_WebBanTraSua.Controllers
             return View(dsDanhMuc);
         }
 
+        // Thêm mới một danh mục sản phẩm từ form
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Thêm mới một danh mục sản phẩm từ form
         public ActionResult ThemDanhMuc(FormCollection fc)
         {
             string tenDanhMuc = LayChuoiTuForm(fc, "tenDanhMuc");
@@ -632,6 +643,7 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("QuanLyDanhMuc");
         }
 
+        // Hiển thị form chỉnh sửa thông tin danh mục
         public ActionResult SuaDanhMuc(long id)
         {
             ViewBag.ActiveMenu = "DanhMuc";
@@ -644,8 +656,10 @@ namespace QL_WebBanTraSua.Controllers
             return View(dm);
         }
 
+        // Lưu cập nhật tên và trạng thái hiển thị danh mục
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Lưu cập nhật tên và trạng thái hiển thị danh mục
         public ActionResult SuaDanhMuc(FormCollection fc)
         {
             ViewBag.ActiveMenu = "DanhMuc";
@@ -677,8 +691,10 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("QuanLyDanhMuc");
         }
 
+        // Xóa danh mục nếu chưa chứa món nước nào
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Xóa danh mục nếu chưa chứa món nước nào
         public ActionResult XoaDanhMuc(FormCollection fc)
         {
             long id = LayMaTuForm(fc, "id");
@@ -699,8 +715,10 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("QuanLyDanhMuc");
         }
 
+        // Bật hoặc tắt hiển thị của danh mục
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Bật hoặc tắt hiển thị của danh mục
         public ActionResult DoiTrangThaiDanhMuc(FormCollection fc)
         {
             long id = LayMaTuForm(fc, "id");
@@ -715,9 +733,7 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("QuanLyDanhMuc");
         }
 
-        // ========================================================
-        // 4. QUẢN LÝ ĐƠN HÀNG
-        // ========================================================
+        // Hiển thị danh sách đơn hàng và lọc theo trạng thái, mã đơn, tên hoặc số điện thoại
         public ActionResult QuanLyDonHang(string trangThai, string tuKhoa)
         {
             ViewBag.ActiveMenu = "DonHang";
@@ -753,6 +769,7 @@ namespace QL_WebBanTraSua.Controllers
             return View(dsDonHang);
         }
 
+        // Hiển thị chi tiết món nước, topping và thông tin giao nhận của một đơn hàng
         public ActionResult ChiTietDonHang(long id)
         {
             ViewBag.ActiveMenu = "DonHang";
@@ -772,8 +789,10 @@ namespace QL_WebBanTraSua.Controllers
             return View(donHang);
         }
 
+        // Cập nhật tiến trình đơn hàng, thanh toán, đồng thời hoàn kho hoặc cộng điểm và ghi nhật ký
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Cập nhật tiến trình đơn hàng, thanh toán, đồng thời hoàn kho hoặc cộng điểm và ghi nhật ký
         public ActionResult CapNhatTrangThaiDonHang(FormCollection fc)
         {
             long id = LayMaTuForm(fc, "id");
@@ -820,6 +839,7 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("ChiTietDonHang", new { id = id });
         }
 
+        // Hiển thị trang hóa đơn bán lẻ để xem và in
         public ActionResult InHoaDon(long id)
         {
             var donHang = data.orders
@@ -837,9 +857,7 @@ namespace QL_WebBanTraSua.Controllers
             return View(donHang);
         }
 
-        // ========================================================
-        // 5. QUẢN LÝ TOPPING
-        // ========================================================
+        // Hiển thị danh sách tất cả topping và nguyên liệu liên kết
         public ActionResult QuanLyTopping()
         {
             ViewBag.ActiveMenu = "Topping";
@@ -847,6 +865,7 @@ namespace QL_WebBanTraSua.Controllers
             return View(dsTopping);
         }
 
+        // Hiển thị form thêm topping mới
         public ActionResult ThemTopping()
         {
             ViewBag.ActiveMenu = "Topping";
@@ -854,8 +873,10 @@ namespace QL_WebBanTraSua.Controllers
             return View();
         }
 
+        // Lưu thông tin topping mới và định lượng trừ kho từ form
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Lưu thông tin topping mới và định lượng trừ kho từ form
         public ActionResult ThemTopping(FormCollection fc)
         {
             ViewBag.ActiveMenu = "Topping";
@@ -894,6 +915,7 @@ namespace QL_WebBanTraSua.Controllers
             return View(tpMoi);
         }
 
+        // Hiển thị form chỉnh sửa topping
         public ActionResult SuaTopping(long id)
         {
             ViewBag.ActiveMenu = "Topping";
@@ -908,8 +930,10 @@ namespace QL_WebBanTraSua.Controllers
             return View(tp);
         }
 
+        // Lưu cập nhật giá, nguyên liệu và định lượng của topping
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Lưu cập nhật giá, nguyên liệu và định lượng của topping
         public ActionResult SuaTopping(FormCollection fc)
         {
             ViewBag.ActiveMenu = "Topping";
@@ -951,8 +975,10 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("QuanLyTopping");
         }
 
+        // Xóa topping nếu chưa từng được đặt, ngược lại chuyển sang tạm ẩn
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Xóa topping nếu chưa từng được đặt, ngược lại chuyển sang tạm ẩn
         public ActionResult XoaTopping(FormCollection fc)
         {
             long id = LayMaTuForm(fc, "id");
@@ -977,8 +1003,10 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("QuanLyTopping");
         }
 
+        // Bật hoặc tắt trạng thái phục vụ của topping
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Bật hoặc tắt trạng thái phục vụ của topping
         public ActionResult DoiTrangThaiTopping(FormCollection fc)
         {
             long id = LayMaTuForm(fc, "id");
@@ -993,9 +1021,7 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("QuanLyTopping");
         }
 
-        // ========================================================
-        // 6. QUẢN LÝ KHO NGUYÊN LIỆU
-        // ========================================================
+        // Hiển thị tồn kho nguyên liệu, lọc theo mức tồn và kèm lịch sử biến động gần đây
         public ActionResult QuanLyKho(string tuKhoa, string locTon)
         {
             ViewBag.ActiveMenu = "Kho";
@@ -1032,14 +1058,17 @@ namespace QL_WebBanTraSua.Controllers
             return View(dsNguyenLieu);
         }
 
+        // Hiển thị form khai báo nguyên liệu mới
         public ActionResult ThemNguyenLieu()
         {
             ViewBag.ActiveMenu = "Kho";
             return View();
         }
 
+        // Lưu thông tin nguyên liệu mới vào bảng ingredients
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Lưu thông tin nguyên liệu mới vào bảng ingredients
         public ActionResult ThemNguyenLieu(FormCollection fc)
         {
             ViewBag.ActiveMenu = "Kho";
@@ -1081,6 +1110,7 @@ namespace QL_WebBanTraSua.Controllers
             return View(nlMoi);
         }
 
+        // Hiển thị form chỉnh sửa thông tin nguyên liệu
         public ActionResult SuaNguyenLieu(long id)
         {
             ViewBag.ActiveMenu = "Kho";
@@ -1093,8 +1123,10 @@ namespace QL_WebBanTraSua.Controllers
             return View(nl);
         }
 
+        // Cập nhật tên, đơn vị tính, vai trò tiêu thụ và ngưỡng an toàn nguyên liệu
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Cập nhật tên, đơn vị tính, vai trò tiêu thụ và ngưỡng an toàn nguyên liệu
         public ActionResult SuaNguyenLieu(FormCollection fc)
         {
             ViewBag.ActiveMenu = "Kho";
@@ -1131,8 +1163,10 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("QuanLyKho");
         }
 
+        // Cộng thêm số lượng tồn kho và ghi nhận phiếu nhập kho thủ công
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Cộng thêm số lượng tồn kho và ghi nhận phiếu nhập kho thủ công
         public ActionResult NhapKho(FormCollection fc)
         {
             long maNguyenLieu = LayMaTuForm(fc, "maNguyenLieu");
@@ -1169,9 +1203,7 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("QuanLyKho");
         }
 
-        // ========================================================
-        // 7. QUẢN LÝ KHUYẾN MÃI (VOUCHER)
-        // ========================================================
+        // Hiển thị danh sách mã khuyến mãi (voucher)
         public ActionResult QuanLyVoucher()
         {
             ViewBag.ActiveMenu = "Voucher";
@@ -1179,14 +1211,17 @@ namespace QL_WebBanTraSua.Controllers
             return View(dsVoucher);
         }
 
+        // Hiển thị form tạo mã voucher mới
         public ActionResult ThemVoucher()
         {
             ViewBag.ActiveMenu = "Voucher";
             return View();
         }
 
+        // Kiểm tra trùng mã và lưu mã khuyến mãi mới từ form
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Kiểm tra trùng mã và lưu mã khuyến mãi mới từ form
         public ActionResult ThemVoucher(FormCollection fc)
         {
             ViewBag.ActiveMenu = "Voucher";
@@ -1251,6 +1286,7 @@ namespace QL_WebBanTraSua.Controllers
             return View(vcMoi);
         }
 
+        // Hiển thị form chỉnh sửa mã voucher
         public ActionResult SuaVoucher(long id)
         {
             ViewBag.ActiveMenu = "Voucher";
@@ -1263,8 +1299,10 @@ namespace QL_WebBanTraSua.Controllers
             return View(vc);
         }
 
+        // Lưu thay đổi mức giảm, điều kiện áp dụng và hạn dùng voucher
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Lưu thay đổi mức giảm, điều kiện áp dụng và hạn dùng voucher
         public ActionResult SuaVoucher(FormCollection fc)
         {
             ViewBag.ActiveMenu = "Voucher";
@@ -1315,8 +1353,10 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("QuanLyVoucher");
         }
 
+        // Xóa mã voucher khỏi hệ thống
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Xóa mã voucher khỏi hệ thống
         public ActionResult XoaVoucher(FormCollection fc)
         {
             long id = LayMaTuForm(fc, "id");
@@ -1330,8 +1370,10 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("QuanLyVoucher");
         }
 
+        // Khóa hoặc mở lại mã voucher
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Khóa hoặc mở lại mã voucher
         public ActionResult DoiTrangThaiVoucher(FormCollection fc)
         {
             long id = LayMaTuForm(fc, "id");
@@ -1346,9 +1388,7 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("QuanLyVoucher");
         }
 
-        // ========================================================
-        // 8. QUẢN LÝ NGƯỜI DÙNG & NHÂN VIÊN
-        // ========================================================
+        // Hiển thị danh sách tài khoản người dùng và lọc theo vai trò hoặc từ khóa
         public ActionResult QuanLyNguoiDung(string vaiTro, string tuKhoa)
         {
             ViewBag.ActiveMenu = "NguoiDung";
@@ -1374,14 +1414,17 @@ namespace QL_WebBanTraSua.Controllers
             return View(dsNguoiDung);
         }
 
+        // Hiển thị form tạo tài khoản nhân sự nội bộ
         public ActionResult ThemNhanVien()
         {
             ViewBag.ActiveMenu = "NguoiDung";
             return View();
         }
 
+        // Kiểm tra email và tạo tài khoản nhân viên mới (admin, pos, kho, staff)
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Kiểm tra email và tạo tài khoản nhân viên mới (admin, pos, kho, staff)
         public ActionResult ThemNhanVien(FormCollection fc)
         {
             ViewBag.ActiveMenu = "NguoiDung";
@@ -1436,6 +1479,7 @@ namespace QL_WebBanTraSua.Controllers
             return View(ndMoi);
         }
 
+        // Hiển thị form chỉnh sửa hồ sơ và phân quyền tài khoản
         public ActionResult SuaNguoiDung(long id)
         {
             ViewBag.ActiveMenu = "NguoiDung";
@@ -1448,8 +1492,10 @@ namespace QL_WebBanTraSua.Controllers
             return View(nd);
         }
 
+        // Cập nhật thông tin tài khoản, vai trò, hạng điểm và mật khẩu mới nếu có
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Cập nhật thông tin tài khoản, vai trò, hạng điểm và mật khẩu mới nếu có
         public ActionResult SuaNguoiDung(FormCollection fc)
         {
             ViewBag.ActiveMenu = "NguoiDung";
@@ -1494,8 +1540,10 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("QuanLyNguoiDung");
         }
 
+        // Khóa hoặc mở khóa tài khoản người dùng
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Khóa hoặc mở khóa tài khoản người dùng
         public ActionResult DoiTrangThaiNguoiDung(FormCollection fc)
         {
             long id = LayMaTuForm(fc, "id");
@@ -1510,9 +1558,7 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("QuanLyNguoiDung");
         }
 
-        // ========================================================
-        // 9. NHẬT KÝ HỆ THỐNG (AUDIT LOGS)
-        // ========================================================
+        // Hiển thị 150 bản ghi nhật ký kiểm toán gần nhất và lọc theo nhóm sự kiện, từ khóa
         public ActionResult NhatKyHeThong(string nhomSuKien, string tuKhoa)
         {
             ViewBag.ActiveMenu = "NhatKy";

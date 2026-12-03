@@ -19,9 +19,7 @@ namespace QL_WebBanTraSua.Controllers
         private const string VoucherSessionKey = "Voucher_Session";
         private const string DiscountSessionKey = "GiamGia_Session";
 
-        // ==========================================
-        // 0. TRANG CHỦ (HOME PAGE / INDEX)
-        // ==========================================
+        // Hiển thị trang chủ khách hàng cùng danh sách sản phẩm nổi bật
         public ActionResult Index()
         {
             ViewBag.Categories = data.categories.Where(c => c.is_active).ToList();
@@ -30,9 +28,7 @@ namespace QL_WebBanTraSua.Controllers
             return View(bestSellers);
         }
 
-        // ==========================================
-        // 1. XEM DANH SÁCH SẢN PHẨM (MENU / PRODUCTS CATALOG) - NGUYỄN HOÀNG BẢO
-        // ==========================================
+        // Hiển thị thực đơn sản phẩm và hỗ trợ lọc theo danh mục, giá, từ khóa, sắp xếp
         public ActionResult Products(long? categoryId, string search, string sort = "newest", string priceRange = "all")
         {
             var query = data.products.Where(p => p.is_active);
@@ -145,9 +141,7 @@ namespace QL_WebBanTraSua.Controllers
             return sb.ToString().Normalize(NormalizationForm.FormC).ToLower().Replace("đ", "d").Replace("Đ", "d");
         }
 
-        // ==========================================
-        // 2. XEM CHI TIẾT SẢN PHẨM (PRODUCT DETAILS) - NGUYỄN HOÀNG BẢO
-        // ==========================================
+        // Hiển thị chi tiết món nước, các size, danh sách topping và sản phẩm liên quan
         public ActionResult Details(long id)
         {
             var product = data.products.FirstOrDefault(p => p.id == id && p.is_active);
@@ -167,9 +161,7 @@ namespace QL_WebBanTraSua.Controllers
             return View(product);
         }
 
-        // ==========================================
-        // 3. QUẢN LÝ GIỎ HÀNG (SHOPPING CART) - NGUYỄN HOÀNG BẢO
-        // ==========================================
+        // Lấy danh sách sản phẩm trong giỏ hàng từ Session (tạo mới nếu chưa có)
         public List<CartItem> GetCart()
         {
             var cart = Session[CartSessionKey] as List<CartItem>;
@@ -181,7 +173,9 @@ namespace QL_WebBanTraSua.Controllers
             return cart;
         }
 
+        // Thêm món nước cùng tùy chỉnh size, đường, đá, topping vào giỏ hàng
         [HttpPost]
+        // Thêm món nước cùng tùy chỉnh size, đường, đá, topping vào giỏ hàng
         public ActionResult ThemGioHang(long variantId, string sugar = "100", string ice = "normal", List<long> toppingIds = null, string note = "", int quantity = 1)
         {
             if (quantity <= 0) quantity = 1;
@@ -246,6 +240,7 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("Cart");
         }
 
+        // Hiển thị trang giỏ hàng và tính tổng tạm tính hiện tại
         public ActionResult Cart()
         {
             var cart = GetCart();
@@ -266,7 +261,9 @@ namespace QL_WebBanTraSua.Controllers
             return View(cart);
         }
 
+        // Cập nhật số lượng hoặc xóa một dòng món trong giỏ hàng
         [HttpPost]
+        // Cập nhật số lượng hoặc xóa một dòng món trong giỏ hàng
         public ActionResult CapNhatGioHang(string cartItemId, int quantity)
         {
             var cart = GetCart();
@@ -286,6 +283,7 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("Cart");
         }
 
+        // Xóa một món khỏi giỏ hàng theo mã dòng
         public ActionResult XoaGioHang(string cartItemId)
         {
             var cart = GetCart();
@@ -298,6 +296,7 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("Cart");
         }
 
+        // Xóa toàn bộ các món đang có trong giỏ hàng
         public ActionResult XoaTatCa()
         {
             Session[CartSessionKey] = new List<CartItem>();
@@ -306,9 +305,7 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("Cart");
         }
 
-        // ==========================================
-        // 4. THANH TOÁN & ĐẶT HÀNG (CHECKOUT) - NGUYỄN HOÀNG BẢO
-        // ==========================================
+        // Hiển thị trang thanh toán với thông tin giao nhận, voucher và tổng tiền
         public ActionResult Checkout()
         {
             var cart = GetCart();
@@ -347,7 +344,9 @@ namespace QL_WebBanTraSua.Controllers
             return View(cart);
         }
 
+        // Kiểm tra điều kiện mã giảm giá và lưu vào Session để tính chiết khấu
         [HttpPost]
+        // Kiểm tra điều kiện mã giảm giá và lưu vào Session để tính chiết khấu
         public ActionResult ApDungVoucher(string voucherCode, string shipping_name = "", string shipping_phone = "", string shipping_email = "", string shipping_address = "", string checkout_note = "")
         {
             // Lưu lại thông tin nhận hàng khách đã gõ để không bị mất khi trang tải lại
@@ -387,6 +386,7 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("Checkout");
         }
 
+        // Hủy mã giảm giá đang áp dụng khỏi phiên thanh toán
         public ActionResult HuyVoucher()
         {
             Session[VoucherSessionKey] = null;
@@ -395,8 +395,10 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("Checkout");
         }
 
+        // Kiểm tra tồn kho, tạo đơn hàng, trừ kho tự động và lưu chi tiết đơn vào cơ sở dữ liệu
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Kiểm tra tồn kho, tạo đơn hàng, trừ kho tự động và lưu chi tiết đơn vào cơ sở dữ liệu
         public ActionResult DatHang(FormCollection form)
         {
             var cart = GetCart();
@@ -521,6 +523,7 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("OrderSuccess", new { id = newOrder.id });
         }
 
+        // Hiển thị trang thông báo đặt hàng thành công kèm mã đơn vừa tạo
         public ActionResult OrderSuccess(long id)
         {
             var order = data.orders.FirstOrDefault(o => o.id == id);
@@ -531,9 +534,7 @@ namespace QL_WebBanTraSua.Controllers
             return View(order);
         }
 
-        // ==========================================
-        // 5. QUẢN LÝ HÓA ĐƠN & LỊCH SỬ ĐƠN HÀNG (INVOICE / PROFILE) - NGUYỄN HOÀNG BẢO
-        // ==========================================
+        // Tra cứu lịch sử đơn hàng của khách theo số điện thoại hoặc tài khoản đăng nhập
         public ActionResult OrderHistory(string phone)
         {
             string keyword = phone;
@@ -592,6 +593,7 @@ namespace QL_WebBanTraSua.Controllers
             return View(orders);
         }
 
+        // Hiển thị chi tiết một đơn hàng của khách hàng
         public ActionResult OrderDetail(long id)
         {
             var order = data.orders.FirstOrDefault(o => o.id == id);
@@ -603,9 +605,7 @@ namespace QL_WebBanTraSua.Controllers
             return View(order);
         }
 
-        // ==========================================
-        // 6. XUẤT HÓA ĐƠN FILE PDF (PDF EXPORT) - NGUYỄN HOÀNG BẢO
-        // ==========================================
+        // Xuất file PDF hóa đơn cho đơn hàng của khách
         public ActionResult XuatHoaDonPDF(long id)
         {
             var order = data.orders
@@ -624,21 +624,21 @@ namespace QL_WebBanTraSua.Controllers
             return File(bytes, "application/pdf");
         }
 
-        // ==========================================
-        // 7. CÁC TRANG TĨNH THÔNG TIN (ABOUT, CONTACT, TIPS)
-        // ==========================================
+        // Hiển thị trang giới thiệu về quán
         public ActionResult About()
         {
             ViewBag.CartCount = GetCart().Sum(item => item.Quantity);
             return View();
         }
 
+        // Hiển thị trang liên hệ và địa chỉ cửa hàng
         public ActionResult Contact()
         {
             ViewBag.CartCount = GetCart().Sum(item => item.Quantity);
             return View();
         }
 
+        // Hiển thị trang mẹo pha chế và thưởng thức trà sữa
         public ActionResult Tips()
         {
             ViewBag.CartCount = GetCart().Sum(item => item.Quantity);

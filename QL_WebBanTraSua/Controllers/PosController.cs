@@ -21,12 +21,14 @@ namespace QL_WebBanTraSua.Controllers
         private const string PosVoucherIdSessionKey = "PosVoucherId_Session";
         private const string PosStateSessionKey = "PosState_Session";
 
+        // Giải phóng kết nối cơ sở dữ liệu khi controller kết thúc
         protected override void Dispose(bool disposing)
         {
             if (disposing) db.Dispose();
             base.Dispose(disposing);
         }
 
+        // Lấy danh sách món đang chọn trên quầy POS từ Session
         private List<CartItem> GetPosCart()
         {
             var cart = Session[PosCartSessionKey] as List<CartItem>;
@@ -38,6 +40,7 @@ namespace QL_WebBanTraSua.Controllers
             return cart;
         }
 
+        // Lấy trạng thái thanh toán tạm thời (khách hàng, voucher, tiền khách đưa) từ Session
         private PosCheckoutState GetPosState()
         {
             var st = Session[PosStateSessionKey] as PosCheckoutState;
@@ -49,6 +52,7 @@ namespace QL_WebBanTraSua.Controllers
             return st;
         }
 
+        // Lấy mã tài khoản nhân viên đang đăng nhập từ Session
         private long GetCurrentUserId()
         {
             long uid = 0;
@@ -59,6 +63,7 @@ namespace QL_WebBanTraSua.Controllers
             return uid;
         }
 
+        // Tìm ca làm việc đang mở hiện tại của thu ngân (hoặc ca chung đang mở)
         private pos_shifts GetCurrentOpenShift()
         {
             long staffId = GetCurrentUserId();
@@ -77,9 +82,7 @@ namespace QL_WebBanTraSua.Controllers
                 .FirstOrDefault();
         }
 
-        // ========================================================
-        // 1. MÀN HÌNH BÁN HÀNG POS CHÍNH
-        // ========================================================
+        // Hiển thị màn hình bán hàng POS gồm thực đơn, tùy biến món, giỏ hàng và ca làm việc
         public ActionResult Index(string search, long? categoryId, long? chonMonId, string panel)
         {
             ViewBag.ActiveMenu = "BanHang";
@@ -196,11 +199,10 @@ namespace QL_WebBanTraSua.Controllers
             return View();
         }
 
-        // ========================================================
-        // 2. GIỎ HÀNG POS (THÊM NHANH / TÙY BIẾN / SỬA SL / XÓA)
-        // ========================================================
+        // Thêm món nước cùng tùy chọn size, đường, đá, topping vào giỏ POS
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Thêm món nước cùng tùy chọn size, đường, đá, topping vào giỏ POS
         public ActionResult ThemMonVaoDon(long variant_id, int quantity = 1, List<long> topping_ids = null, string sugar_level = "100", string ice_option = "normal", string note = "", string search = "", long? categoryId = null)
         {
             if (quantity <= 0) quantity = 1;
@@ -272,8 +274,10 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("Index", new { search = search, categoryId = categoryId });
         }
 
+        // Tăng, giảm hoặc xóa món khỏi giỏ POS theo số lượng mới
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Tăng, giảm hoặc xóa món khỏi giỏ POS theo số lượng mới
         public ActionResult CapNhatSoLuong(string lineId, int quantity)
         {
             var cart = GetPosCart();
@@ -293,8 +297,10 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("Index");
         }
 
+        // Xóa một dòng món khỏi giỏ POS
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Xóa một dòng món khỏi giỏ POS
         public ActionResult XoaMon(string lineId)
         {
             var cart = GetPosCart();
@@ -307,8 +313,10 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("Index");
         }
 
+        // Xóa toàn bộ giỏ hàng và đặt lại thông tin khách hàng đang chọn trên POS
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Xóa toàn bộ giỏ hàng và đặt lại thông tin khách hàng đang chọn trên POS
         public ActionResult XoaGioHang()
         {
             Session[PosCartSessionKey] = new List<CartItem>();
@@ -318,11 +326,10 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("Index");
         }
 
-        // ========================================================
-        // 3. VOUCHER, TRA CỨU KHÁCH HÀNG & TÍNH TIỀN THỐI 
-        // ========================================================
+        // Kiểm tra điều kiện voucher theo giá trị đơn, hạng thành viên và áp dụng vào giỏ POS
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Kiểm tra điều kiện voucher theo giá trị đơn, hạng thành viên và áp dụng vào giỏ POS
         public ActionResult ApDungVoucher(string code)
         {
             var cart = GetPosCart();
@@ -349,8 +356,10 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("Index");
         }
 
+        // Gỡ mã voucher đang áp dụng khỏi đơn POS hiện tại
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Gỡ mã voucher đang áp dụng khỏi đơn POS hiện tại
         public ActionResult GoVoucher()
         {
             Session[PosVoucherIdSessionKey] = null;
@@ -358,8 +367,10 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("Index");
         }
 
+        // Tìm kiếm hội viên theo số điện thoại hoặc lưu thông tin khách mới vào trạng thái thanh toán
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Tìm kiếm hội viên theo số điện thoại hoặc lưu thông tin khách mới vào trạng thái thanh toán
         public ActionResult TraCuuKhachHang(string customer_phone, string customer_name, string customer_email)
         {
             var state = GetPosState();
@@ -403,8 +414,10 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("Index");
         }
 
+        // Lưu phương thức thanh toán và tính số tiền thừa trả khách
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Lưu phương thức thanh toán và tính số tiền thừa trả khách
         public ActionResult TinhTienThoi(string payment_method, decimal? amount_given, string customer_phone, string customer_name, string customer_email)
         {
             var state = GetPosState();
@@ -439,11 +452,10 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("Index");
         }
 
-        // ========================================================
-        // 4. THANH TOÁN & TẠO ĐƠN TẠI QUẦY (TIỀN MẶT / VIETQR)
-        // ========================================================
+        // Kiểm tra ca mở, tồn kho nguyên liệu, tạo đơn tại quầy, trừ kho, cộng điểm hoặc chuyển sang xác nhận VietQR
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Kiểm tra ca mở, tồn kho nguyên liệu, tạo đơn tại quầy, trừ kho, cộng điểm hoặc chuyển sang xác nhận VietQR
         public ActionResult ThanhToan(string payment_method, decimal? amount_given, string customer_phone, string customer_name, string customer_email)
         {
             var state = GetPosState();
@@ -642,7 +654,7 @@ namespace QL_WebBanTraSua.Controllers
             }
         }
 
-        // Màn hình quét QR VietQR
+        // Hiển thị trang quét mã QR VietQR chờ thu ngân xác nhận đã nhận tiền
         public ActionResult XacNhanChuyenKhoan(long id)
         {
             ViewBag.ActiveMenu = "BanHang";
@@ -677,8 +689,10 @@ namespace QL_WebBanTraSua.Controllers
             return View(ord);
         }
 
+        // Xác nhận đã nhận tiền chuyển khoản, hoàn tất đơn và cộng điểm thành viên
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Xác nhận đã nhận tiền chuyển khoản, hoàn tất đơn và cộng điểm thành viên
         public ActionResult XacNhanChuyenKhoanPost(long id)
         {
             var currentShift = GetCurrentOpenShift();
@@ -765,8 +779,10 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("ThanhToanThanhCong", new { id = ord.id });
         }
 
+        // Hủy giao dịch VietQR đang chờ và hoàn lại nguyên liệu về kho
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Hủy giao dịch VietQR đang chờ và hoàn lại nguyên liệu về kho
         public ActionResult HuyGiaoDichCho(long id)
         {
             var ord = db.orders.Find(id);
@@ -781,6 +797,7 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("Index");
         }
 
+        // Hiển thị trang thông báo thanh toán thành công kèm tiền thừa và nút in hóa đơn
         public ActionResult ThanhToanThanhCong(long id)
         {
             ViewBag.ActiveMenu = "BanHang";
@@ -799,6 +816,7 @@ namespace QL_WebBanTraSua.Controllers
             return View(ord);
         }
 
+        // Hiển thị hóa đơn khổ nhiệt (80mm) để xem và in tại quầy
         public ActionResult InHoaDon(long id)
         {
             var ord = db.orders
@@ -816,6 +834,7 @@ namespace QL_WebBanTraSua.Controllers
             return View(ord);
         }
 
+        // Xuất file PDF hóa đơn cho đơn bán tại quầy
         public ActionResult XuatHoaDonPdf(long id)
         {
             var ord = db.orders
@@ -831,11 +850,10 @@ namespace QL_WebBanTraSua.Controllers
             return File(pdfBytes, "application/pdf");
         }
 
-        // ========================================================
-        // 5. QUẢN LÝ CA THU NGÂN & BÁO CÁO KẾT CA (Z-REPORT)
-        // ========================================================
+        // Mở ca làm việc mới với tiền đầu ca và ghi nhận vào nhật ký kiểm toán
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Mở ca làm việc mới với tiền đầu ca và ghi nhận vào nhật ký kiểm toán
         public ActionResult MoCa(decimal opening_cash)
         {
             if (opening_cash < 0)
@@ -893,6 +911,7 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("Index");
         }
 
+        // Hiển thị báo cáo tổng kết doanh thu (Z-Report) của ca đang mở
         public ActionResult KetCa(long? shiftId)
         {
             ViewBag.ActiveMenu = "KetCa";
@@ -919,8 +938,10 @@ namespace QL_WebBanTraSua.Controllers
             return View(targetShift);
         }
 
+        // Tính chênh lệch tiền mặt két, đóng ca làm việc và ghi nhật ký kiểm toán
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Tính chênh lệch tiền mặt két, đóng ca làm việc và ghi nhật ký kiểm toán
         public ActionResult KetCa(long shift_id, decimal actual_cash, string notes)
         {
             var shift = db.pos_shifts.Include(s => s.user).FirstOrDefault(s => s.id == shift_id && s.status == "open");
@@ -963,6 +984,7 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("KetCa", new { shiftId = shift.id });
         }
 
+        // Hiển thị danh sách 30 ca làm việc gần nhất kèm chênh lệch tiền mặt
         public ActionResult LichSuCa()
         {
             ViewBag.ActiveMenu = "KetCa";
@@ -972,9 +994,7 @@ namespace QL_WebBanTraSua.Controllers
             return View(shifts);
         }
 
-        // ========================================================
-        // 6. CHỐNG GIAN LẬN: MANAGER OVERRIDE DUYỆT HỦY ĐƠN TẠI QUẦY
-        // ========================================================
+        // Hiển thị form xác nhận hủy đơn yêu cầu mật khẩu quản lý (Manager Override)
         public ActionResult HuyDon(long id)
         {
             ViewBag.ActiveMenu = "BanHang";
@@ -996,8 +1016,10 @@ namespace QL_WebBanTraSua.Controllers
             return View(ord);
         }
 
+        // Hiển thị form xác nhận hủy đơn yêu cầu mật khẩu quản lý (Manager Override)
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Hiển thị form xác nhận hủy đơn yêu cầu mật khẩu quản lý (Manager Override)
         public ActionResult HuyDon(long id, string manager_email, string manager_password, string cancel_reason)
         {
             var ord = db.orders
@@ -1084,9 +1106,7 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("Index");
         }
 
-        // ========================================================
-        // 7. TIẾP NHẬN & XỬ LÝ ĐƠN ĐẶT HÀNG ONLINE (UC03 CHO POS)
-        // ========================================================
+        // Hiển thị danh sách đơn đặt hàng trực tuyến cần quầy tiếp nhận và xử lý
         public ActionResult DonOnline(string status, string search)
         {
             ViewBag.ActiveMenu = "DonOnline";
@@ -1125,6 +1145,7 @@ namespace QL_WebBanTraSua.Controllers
             return View(orders);
         }
 
+        // Xem chi tiết món, topping và thông tin giao hàng của đơn trực tuyến
         public ActionResult ChiTietDonOnline(long id)
         {
             ViewBag.ActiveMenu = "DonOnline";
@@ -1146,8 +1167,10 @@ namespace QL_WebBanTraSua.Controllers
             return View(ord);
         }
 
+        // Cập nhật trạng thái xử lý và thanh toán cho đơn hàng trực tuyến tại quầy
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Cập nhật trạng thái xử lý và thanh toán cho đơn hàng trực tuyến tại quầy
         public ActionResult CapNhatTrangThaiOnline(long id, string order_status, string payment_status)
         {
             var ord = db.orders
@@ -1195,7 +1218,7 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("ChiTietDonOnline", new { id = id });
         }
 
-        // ---------- Private Helpers ----------
+        // Đồng bộ các giá trị người dùng vừa nhập trên form thanh toán vào Session
         private void SyncStateInputs(PosCheckoutState state, string paymentMethod, decimal? amountGiven, string phone, string name, string email)
         {
             if (!string.IsNullOrWhiteSpace(paymentMethod)) state.PaymentMethod = paymentMethod;
@@ -1207,8 +1230,10 @@ namespace QL_WebBanTraSua.Controllers
             if (email != null) state.CustomerEmail = email.Trim();
         }
 
+        // Kiểm tra xem nhân viên đã nhập số tiền khách đưa hay chưa
         private bool amount_given_provided(decimal? val) { return val.HasValue; }
 
+        // Tính số tiền giảm giá theo mã voucher đang lưu trong phiên POS
         private decimal CalculateCurrentDiscount(decimal subtotal, string customerTier)
         {
             if (Session[PosVoucherIdSessionKey] == null) return 0m;
@@ -1221,6 +1246,7 @@ namespace QL_WebBanTraSua.Controllers
             return res != null ? d : 0m;
         }
 
+        // Tìm hoặc tạo tài khoản khách hàng theo số điện thoại khi thanh toán đơn POS
         private user ResolveCustomerForOrder(PosCheckoutState state)
         {
             if (state == null || string.IsNullOrWhiteSpace(state.CustomerPhone))

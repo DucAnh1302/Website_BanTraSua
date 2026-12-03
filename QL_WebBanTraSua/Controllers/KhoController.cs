@@ -23,15 +23,14 @@ namespace QL_WebBanTraSua.Controllers
         private const string LoaiNhapCsv = "import_csv";         // nhập nhanh bằng file CSV
         private const string LoaiXuatThuCong = "export_manual";  // xuất kho thủ công (hao hụt, hủy...)
 
+        // Giải phóng kết nối cơ sở dữ liệu khi controller kết thúc
         protected override void Dispose(bool disposing)
         {
             if (disposing) db.Dispose();
             base.Dispose(disposing);
         }
 
-        // ========================================================
-        // 1. QUẢN LÝ NGUYÊN LIỆU: số lượng hiện tại + đơn vị
-        // ========================================================
+        // Hiển thị danh sách tồn kho nguyên liệu, thống kê cảnh báo sắp hết và lọc theo từ khóa
         public ActionResult Index(string search, string filterStock)
         {
             ViewBag.ActiveMenu = "NguyenLieu";
@@ -59,6 +58,7 @@ namespace QL_WebBanTraSua.Controllers
             return View(query.OrderBy(i => i.name).ToList());
         }
 
+        // Hiển thị form thêm nguyên liệu kho mới
         public ActionResult ThemNguyenLieu()
         {
             ViewBag.ActiveMenu = "NguyenLieu";
@@ -66,8 +66,10 @@ namespace QL_WebBanTraSua.Controllers
             return View(new ingredient { consumption_role = "normal" });
         }
 
+        // Kiểm tra hợp lệ và lưu nguyên liệu mới vào cơ sở dữ liệu
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Kiểm tra hợp lệ và lưu nguyên liệu mới vào cơ sở dữ liệu
         public ActionResult ThemNguyenLieu(ingredient ng)
         {
             ViewBag.ActiveMenu = "NguyenLieu";
@@ -99,6 +101,7 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("Index");
         }
 
+        // Hiển thị form chỉnh sửa thông tin nguyên liệu theo mã
         public ActionResult SuaNguyenLieu(long id)
         {
             ViewBag.ActiveMenu = "NguyenLieu";
@@ -112,8 +115,10 @@ namespace QL_WebBanTraSua.Controllers
             return View(ng);
         }
 
+        // Cập nhật tên, đơn vị tính, vai trò tiêu thụ và ngưỡng tối thiểu của nguyên liệu
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Cập nhật tên, đơn vị tính, vai trò tiêu thụ và ngưỡng tối thiểu của nguyên liệu
         public ActionResult SuaNguyenLieu(ingredient ng)
         {
             ViewBag.ActiveMenu = "NguyenLieu";
@@ -153,9 +158,7 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("Index");
         }
 
-        // ========================================================
-        // 2. NHẬP HÀNG THEO PHIẾU NHẬP (nhập tay, giá mỗi lần có thể khác)
-        // ========================================================
+        // Hiển thị form lập phiếu nhập kho nguyên liệu
         public ActionResult NhapHang(long? id)
         {
             ViewBag.ActiveMenu = "NhapHang";
@@ -165,8 +168,10 @@ namespace QL_WebBanTraSua.Controllers
             return View();
         }
 
+        // Ghi nhận phiếu nhập kho nhiều dòng, cộng tồn kho và lưu lịch sử giao dịch
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Ghi nhận phiếu nhập kho nhiều dòng, cộng tồn kho và lưu lịch sử giao dịch
         public ActionResult NhapHang(string soPhieu, string nhaCungCap, long[] ingredient_id, double[] quantity, decimal[] unit_cost)
         {
             if (ingredient_id == null || quantity == null || unit_cost == null ||
@@ -235,9 +240,7 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("LichSu");
         }
 
-        // ========================================================
-        // 3. XUẤT HÀNG THỦ CÔNG (hao hụt, hết hạn, hỏng, điều chỉnh...)
-        // ========================================================
+        // Hiển thị form xuất kho nguyên liệu thủ công
         public ActionResult XuatHang()
         {
             ViewBag.ActiveMenu = "XuatHang";
@@ -246,8 +249,10 @@ namespace QL_WebBanTraSua.Controllers
             return View();
         }
 
+        // Kiểm tra tồn kho, trừ số lượng xuất và ghi lịch sử giao dịch xuất kho
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Kiểm tra tồn kho, trừ số lượng xuất và ghi lịch sử giao dịch xuất kho
         public ActionResult XuatHang(long ingredient_id, double quantity, string lyDo, string note)
         {
             var ng = db.ingredients.Find(ingredient_id);
@@ -286,9 +291,7 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("LichSu");
         }
 
-        // ========================================================
-        // 4. LỊCH SỬ NHẬP / XUẤT
-        // ========================================================
+        // Xem lịch sử nhập xuất kho và lọc theo loại giao dịch, nguyên liệu, khoảng ngày
         public ActionResult LichSu(string loai, long? ingredient_id, DateTime? tuNgay, DateTime? denNgay)
         {
             ViewBag.ActiveMenu = "LichSu";
@@ -326,10 +329,8 @@ namespace QL_WebBanTraSua.Controllers
             return View(query.OrderByDescending(t => t.created_at).Take(300).ToList());
         }
 
-        // ========================================================
         // 5. NHẬP NHANH BẰNG FILE CSV
-        // Cột: ten_nguyen_lieu, so_luong, don_gia, ghi_chu  (+ don_vi nếu muốn tạo nguyên liệu mới)
-        // ========================================================
+        // Hiển thị trang nhập kho hàng loạt từ tệp CSV
         public ActionResult NhapCsv()
         {
             ViewBag.ActiveMenu = "NhapCsv";
@@ -337,6 +338,7 @@ namespace QL_WebBanTraSua.Controllers
             return View();
         }
 
+        // Tạo và tải xuống tệp CSV mẫu để nhập kho
         public ActionResult TaiMauCsv()
         {
             string noiDung =
@@ -348,8 +350,10 @@ namespace QL_WebBanTraSua.Controllers
             return File(bytes, "text/csv", "mau_nhap_kho.csv");
         }
 
+        // Đọc tệp CSV tải lên, kiểm tra dữ liệu từng dòng và cập nhật tồn kho hàng loạt
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Đọc tệp CSV tải lên, kiểm tra dữ liệu từng dòng và cập nhật tồn kho hàng loạt
         public ActionResult NhapCsv(HttpPostedFileBase file)
         {
             ViewBag.ActiveMenu = "NhapCsv";
@@ -499,7 +503,6 @@ namespace QL_WebBanTraSua.Controllers
             return RedirectToAction("LichSu");
         }
 
-        // ---------- Hàm hỗ trợ ----------
         private class CsvDong
         {
             public int SoDong;
@@ -511,12 +514,13 @@ namespace QL_WebBanTraSua.Controllers
             public ingredient NguyenLieu;
         }
 
+        // Lấy giá trị ô ở cột chỉ định trong dòng CSV và cắt khoảng trắng
         private static string Lay(List<string> r, int i)
         {
             return (i >= 0 && i < r.Count) ? (r[i] ?? "").Trim() : "";
         }
 
-        // Đọc CSV đơn giản, hỗ trợ ô đặt trong dấu ngoặc kép, dấu phẩy hoặc chấm phẩy làm phân cách
+        // Đọc nội dung CSV, hỗ trợ ô đặt trong dấu ngoặc kép với dấu phẩy hoặc chấm phẩy
         private static List<List<string>> ParseCsv(string text)
         {
             var result = new List<List<string>>();
